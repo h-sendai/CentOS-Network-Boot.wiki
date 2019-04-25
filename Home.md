@@ -11,3 +11,16 @@ Red Hat Document
 
 - [PXE Boot: サーバーの設定](https://www.server-world.info/query?os=CentOS_7&p=pxe&f=1)
 - [PXE Boot: ディスクレスクライアント](https://www.server-world.info/query?os=CentOS_7&p=pxe&f=4)
+
+# log
+
+だいたい上のRed Hatのストレージ管理ガイドどおりでよいようだが、
+kernelとinitramfs(とくにinitramfs)の作成の習得ができていなくて
+ブートしなかった。
+server worldのページは
+http://ftp.riken.jp/Linux/centos/7.6.1810/os/x86_64/images/pxeboot/
+からvmlinuzとinitrd.imgを持ってくるとなっていたのでこれらを使うと
+うまくブートすることができた(カーネルが古いのでなんとかしないといけない)。
+
+あとdhcpのリース時間を600秒とセットしていたらどうもre-leaseするタイミングで
+NFSにアクセスできなくなっているような(今後の課題)。
