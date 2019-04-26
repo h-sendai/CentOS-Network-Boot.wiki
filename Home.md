@@ -26,19 +26,24 @@ IPアドレスは
 
 ## サーバー側での設定
 
-Red Hatのドキュメントにしたがいパッケージのインストール:
+Red Hatのドキュメントにしたがいサーバー側でのパッケージのインストール:
 
     yum install tftp-server xinetd dhcp syslinux dracut-network
 
-/etc/dracut.confに追加(--no-hostonlyを指定したinitramfsを使うなら
-必要ない)
+/etc/dracut.confに追加(dracut --no-hostonlyでinitramfsを作るなら
+nfs*.koが自動で含まれるのでdracut.confの変更は必要ない)
 
     # /etc/dracut.conf
     add_dracutmodules+="nfs"
 
 まずはお試しということでselinuxはoffにした。
 
+    /etc/selinux/configでSELINUX=disabledに変更してリブート。
+
+tftpdの設定とpxelinux.0のコピー
+
     # systemctl enable --now tftp
+    (enable --nowでenable化およびstartが行われる)
     # cp /usr/share/syslinux/pxelinux.0 /var/lib/tftpboot
     # mkdir -p /var/lib/tftpboot/pxelinux.cfg
     
@@ -65,7 +70,8 @@ NFS rootの準備
     # yum install @Base kernel dracut-network nfs-utils
       --installroot=/home/exported-root --releasever=/
 
-セットアップ後、パッケージをインストールする、アップデートする同様に
+セットアップ後、パッケージをインストールする、アップデートするときは同様に
+--installroot、--releaseverを指定する:
 
     # yum install package_name --installroot=/home/exported-root --releasever=/
     # yum update --installroot=/home/exported-root --releasever=/
@@ -81,6 +87,8 @@ nfsサーバーの起動
 
 kernelとinitramfs
 
+まずはテストのためpxeブート用に作られたinitramfsを使ってテスト
+を行う。
 http://ftp.riken.jp/Linux/centos/7.6.1810/os/x86_64/images/pxeboot/
 からvmlinuzとinitrd.imgを取得し、/var/lib/tftpboot/{vmlinuz, initrd.img}
 としてコピー。
@@ -93,7 +101,8 @@ pxelinux設定ファイル
         kernel vmlinuz
         append initrd=initrd.img root=nfs:192.168.10.204:/home/exported-root rw selinux=0 console=ttyS0,38400n8
 
-console=の行はシリアルポートがコンソールになるようにしたもの。
+192.168.10.204はサーバーのIPアドレス。
+console=の行はシリアルポートがコンソールになるように追加した。
     
 # initramfsの取り扱い
 
