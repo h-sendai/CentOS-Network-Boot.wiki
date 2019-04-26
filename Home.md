@@ -65,6 +65,11 @@ NFS rootの準備
     # yum install @Base kernel dracut-network nfs-utils
       --installroot=/home/exported-root --releasever=/
 
+セットアップ後、パッケージをインストールする、アップデートする同様に
+
+    # yum install package_name --installroot=/home/exported-root --releasever=/
+    # yum update --installroot=/home/exported-root --releasever=/
+    
 /etc/exportsの設定
 
     /home/exported-root 192.168.10.0/24(rw,no_root_squash)
