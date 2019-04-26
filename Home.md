@@ -12,6 +12,85 @@ Red Hat Document
 - [PXE Boot: サーバーの設定](https://www.server-world.info/query?os=CentOS_7&p=pxe&f=1)
 - [PXE Boot: ディスクレスクライアント](https://www.server-world.info/query?os=CentOS_7&p=pxe&f=4)
 
+# 起動確認
+
+CentOS 7.6をサーバーにして、CentOS 7.6をdiskless clientとして
+起動してみた。ハードウェアはサーバー側はDell Precision Workstation T3400
+(だいぶ年代物)、クライアント側はHP xw4400 (こちらもだいぶ年代物)で、
+起動時にF12を押すとネットワークブートするようになっていた。
+双方ともNICはtg3ドライバのものが付いている。
+
+IPアドレスは
+サーバー 192.168.10.204/24、クライアントには192.168.10.110/24を
+割り当てた。
+
+## サーバー側での設定
+
+Red Hatのドキュメントにしたがいパッケージのインストール:
+
+    yum install tftp-server xinetd dhcp syslinux dracut-network
+
+/etc/dracut.confに追加(--no-hostonlyを指定したinitramfsを使うなら
+必要ない)
+
+    # /etc/dracut.conf
+    add_dracutmodules+="nfs"
+
+まずはお試しということでselinuxはoffにした。
+
+    # systemctl enable --now tftp
+    # cp /usr/share/syslinux/pxelinux.0 /var/lib/tftpboot
+    # mkdir -p /var/lib/tftpboot/pxelinux.cfg
+    
+dhcpdの設定
+
+    default-lease-time 180;
+    max-lease-time 180;
+    subnet 192.168.10.0 netmask 255.255.255.0 {
+            range 192.168.10.110 192.168.10.120;
+    }
+    allow booting;
+    allow bootp;
+    class "pxeclients" {
+       match if substring(option vendor-class-identifier, 0, 9) = "PXEClient";
+       next-server 192.168.10.204;
+       filename "pxelinux.0";
+    }
+
+NFS rootの準備
+
+/home/export-root/以下をnfsrootとなるようにした。
+
+    # mkdir /home/exported-root
+    # yum install @Base kernel dracut-network nfs-utils
+      --installroot=/home/exported-root --releasever=/
+
+/etc/exportsの設定
+
+    /home/exported-root 192.168.10.0/24(rw,no_root_squash)
+
+nfsサーバーの起動
+
+    # systemctl enable nfs-server
+    # systemctl start nfs-server
+
+kernelとinitramfs
+
+http://ftp.riken.jp/Linux/centos/7.6.1810/os/x86_64/images/pxeboot/
+からvmlinuzとinitrd.imgを取得し、/var/lib/tftpboot/{vmlinuz, initrd.img}
+としてコピー。
+
+pxelinux設定ファイル
+
+    default rhel7
+
+    label rhel7
+        kernel vmlinuz
+        append initrd=initrd.img root=nfs:192.168.10.204:/home/exported-root rw selinux=0 console=ttyS0,38400n8
+
+console=の行はシリアルポートがコンソールになるようにしたもの。
+
+    
 # initramfsの取り扱い
 
 initramfsは従来は単一構成になっていて
