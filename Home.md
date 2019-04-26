@@ -224,6 +224,30 @@ ps コマンドでみると次のようになっている:
     Apr 26 12:55:41 localhost.localdomain dhclient[3788]: DHCPACK from 192.168.10.204 (xid=0x693cc60c)
     Apr 26 12:55:41 localhost.localdomain dhclient[3788]: bound to 192.168.10.110 -- renewal in 84 seconds.
 
+# pstreeの出力
+
+    systemd-+-NetworkManager-+-dhclient
+            |                `-2*[{NetworkManager}]
+            |-abrt-dbus---2*[{abrt-dbus}]
+            |-abrt-watch-log
+            |-abrtd
+            |-atd
+            |-chronyd
+            |-crond
+            |-dbus-daemon
+            |-gssproxy---5*[{gssproxy}]
+            |-2*[login---bash]
+            |-lsmd
+            |-lvmetad
+            |-polkitd---6*[{polkitd}]
+            |-rngd
+            |-rpcbind
+            |-smartd
+            |-sshd---sshd---bash---pstree
+            |-systemd-journal
+            |-systemd-logind
+            `-systemd-udevd
+
 # log
 
 だいたい上のRed Hatのストレージ管理ガイドどおりでよいようだが、
