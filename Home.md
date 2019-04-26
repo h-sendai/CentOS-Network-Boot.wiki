@@ -82,6 +82,13 @@ Diskless用initramfsにはdisklessクライアントで使うEthernetドライ�
 initramfsを作るPCと違うNICを使っている場合は注意が必要で、全部入りinitramfsを
 作ったほうが安全か?
 
+3.10.0-957.10.1.el7.x86_64が最新カーネルのPCで
+
+    dracut --no-hostonly myinitrd.img
+
+として作った全部入りinitramfsとvmlinuz-3.10.0-957.10.1.el7.x86_64の組合せ
+でdiskless clientを起動することができた。
+
 # log
 
 だいたい上のRed Hatのストレージ管理ガイドどおりでよいようだが、
