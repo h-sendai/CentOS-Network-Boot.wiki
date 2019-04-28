@@ -9,6 +9,7 @@ Red Hat Document
 
 その他
 
+- [Diskless Installation of CentOS 7 (pdf)](http://www.iram.fr/~blanchet/tutorials/diskless-centos-7.pdf)
 - [PXE Boot: サーバーの設定](https://www.server-world.info/query?os=CentOS_7&p=pxe&f=1)
 - [PXE Boot: ディスクレスクライアント](https://www.server-world.info/query?os=CentOS_7&p=pxe&f=4)
 
