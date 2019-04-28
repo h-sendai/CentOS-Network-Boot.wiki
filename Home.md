@@ -28,10 +28,9 @@ IPアドレスは
 
 Red Hatのドキュメントにしたがいサーバー側でのパッケージのインストール:
 
-    yum install tftp-server xinetd dhcp syslinux dracut-network
+    yum install tftp-server xinetd dhcp syslinux dracut-network nfs-utils
 
-/etc/dracut.confに追加(dracut --no-hostonlyでinitramfsを作るなら
-nfs*.koが自動で含まれるのでdracut.confの変更は必要ない)
+/etc/dracut.confに追加:
 
     # /etc/dracut.conf
     add_dracutmodules+="nfs"
