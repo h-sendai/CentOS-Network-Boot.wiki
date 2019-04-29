@@ -300,6 +300,14 @@ ps コマンドでみると次のようになっている:
     Apr 26 15:24:24 localhost.localdomain dhclient[3788]: bound to 192.168.10.110...
     Hint: Some lines were ellipsized, use -l to show in full.
 
+# Homeの共有化
+
+複数のdiskless clientがあって/homeを共有化したいときは
+NFSサーバー側でexportしておいて、クライアントの/etc/fstabに
+書いておけばよい。
+
+    192.168.10.204:/home /home nfs defaults 0 0
+
 # log
 
 だいたい上のRed Hatのストレージ管理ガイドどおりでよいようだが、
