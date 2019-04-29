@@ -103,6 +103,14 @@ pxelinux設定ファイル
 
 192.168.10.204はサーバーのIPアドレス。
 console=の行はシリアルポートがコンソールになるように追加した。
+
+firewalldの停止
+
+firewalldの設定でtftpd、nfsdのアクセス許可をだすのが普通だが、まずは
+起動確認を優先してfirewalldを停止する:
+
+    # systemctl stop firewalld
+    # systemctl disable firewalld
     
 # initramfsの取り扱い
 
