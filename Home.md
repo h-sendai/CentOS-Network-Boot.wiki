@@ -339,3 +339,11 @@ DHCPでとったIPアドレスのリースが切れるまでの時間はip aコ�
     valid_lft 124sec preferred_lft 124sec
 
 の行でわかる。
+ip-address(1)にリースが切れたらどうなるか書いてある:
+
+    valid_lft LFT
+    the valid lifetime of this address; see section 5.5.4 of RFC 4862. When it
+    expires, the address is removed by the kernel.  Defaults to forever.
+
+DHCPでIPアドレスをとったときには、foreverとはならないので、リースが切れたら
+IPアドレスが削除されるようだ。
