@@ -73,7 +73,7 @@ NFS rootの準備
 /home/export-root/以下をnfsrootとなるようにした。
 
     # mkdir /home/exported-root
-    # yum install @Base kernel dracut-network nfs-utils
+    # yum install @Base kernel dracut-network nfs-utils NetworkManager
       --installroot=/home/exported-root --releasever=/
 
 セットアップ後、パッケージをインストールする、アップデートするときは同様に
@@ -320,5 +320,23 @@ http://ftp.riken.jp/Linux/centos/7.6.1810/os/x86_64/images/pxeboot/
 
 あとdhcpのリース時間を600秒とセットしていたらどうもre-leaseするタイミングで
 NFSにアクセスできなくなっているような(今後の課題)。
-
 次の日試してみたらつぶれなくなった。理由は不明。
+diskless client側でNetworkManagerが使えるようになっていないと
+dhclientが走らず、dhcp leaseが切れたところで、re-leaseできずに
+通信ができなくなるようだ。
+
+    # yum install @Base kernel dracut-network nfs-utils
+
+ではNetworkManagerがインストールされないのでNetworkManagerパッケージ
+も入れる必要がある。
+DHCPでとったIPアドレスのリースが切れるまでの時間はip aコマンドの
+
+    valid_lft 124sec preferred_lft 124sec
+
+の行でわかる。
+
+
+
+
+
+
