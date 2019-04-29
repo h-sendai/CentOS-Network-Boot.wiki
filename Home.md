@@ -61,6 +61,12 @@ dhcpdの設定
        next-server 192.168.10.204;
        filename "pxelinux.0";
     }
+    # 固定IPアドレスの割り当て
+    #host diskless {
+    #    hardware ethernet 01:02:03:04:05:06;
+    #    fixed-address 192.168.10.140;
+    #    option host-name "diskless";
+    #}
 
 NFS rootの準備
 
