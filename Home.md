@@ -321,6 +321,11 @@ http://ftp.riken.jp/Linux/centos/7.6.1810/os/x86_64/images/pxeboot/
 あとdhcpのリース時間を600秒とセットしていたらどうもre-leaseするタイミングで
 NFSにアクセスできなくなっているような(今後の課題)。
 次の日試してみたらつぶれなくなった。理由は不明。
+そういえば手動でIPアドレスの設定ができるかどうか試そうと思って
+NetworkManager-tui (nmtuiが入っている) をdiskless client側で
+入れた気がする(あとで確認する)。このときNetworkManagerが
+入ったか。
+
 diskless client側でNetworkManagerが使えるようになっていないと
 dhclientが走らず、dhcp leaseが切れたところで、re-leaseできずに
 通信ができなくなるようだ。
@@ -334,9 +339,3 @@ DHCPでとったIPアドレスのリースが切れるまでの時間はip aコ�
     valid_lft 124sec preferred_lft 124sec
 
 の行でわかる。
-
-
-
-
-
-
