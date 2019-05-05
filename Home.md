@@ -101,6 +101,9 @@ http://ftp.riken.jp/Linux/centos/7.6.1810/os/x86_64/images/pxeboot/
 
 pxelinux設定ファイル
 
+デフォルトのpxelinux設定ファイルは/var/lib/tftpboot/pxelinux.cfg/default
+ファイルに書いておく。appendはカーネルコマンド行になる。
+
     default rhel7
 
     label rhel7
@@ -109,6 +112,17 @@ pxelinux設定ファイル
 
 192.168.10.204はサーバーのIPアドレス。
 console=の行はシリアルポートがコンソールになるように追加した。
+
+ディスクレスマシンごとに設定することも可能（マシンごとに/varを変えるなどするときに
+使う）。ディスクレスマシンのMACアドレスか、IPアドレスをファイル名にする。
+
+    /var/lib/tftpboot/pxelinux.cfg/default
+                                  /C0A80A6E (192.168.10.110を16進表記)
+                                  /01-88-99-aa-bb-cc-dd (MACアドレスで指定。最初の01はARP type 01を示す)
+
+その他UUIDを使うことも可能。詳細は
+[pxelinux configuration](https://wiki.syslinux.org/wiki/index.php?title=PXELINUX#Configuration)
+に書いてある。
 
 firewalldの停止
 
