@@ -117,8 +117,8 @@ console=の行はシリアルポートがコンソールになるように追加
 使う）。ディスクレスマシンのMACアドレスか、IPアドレスをファイル名にする。
 
     /var/lib/tftpboot/pxelinux.cfg/default
-                                  /C0A80A6E (192.168.10.110を16進表記)
-                                  /01-88-99-aa-bb-cc-dd (MACアドレスで指定。最初の01はARP type 01を示す)
+                                  /C0A80A6E (192.168.10.110を16進表記。A-Fは大文字)
+                                  /01-88-99-aa-bb-cc-dd (MACアドレスで指定。最初の01はARP type 01を示す。a-fは小文字)
 
 その他UUIDを使うことも可能。詳細は
 [pxelinux configuration](https://wiki.syslinux.org/wiki/index.php?title=PXELINUX#Configuration)
