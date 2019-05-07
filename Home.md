@@ -409,3 +409,23 @@ ip-address(1)にリースが切れたらどうなるか書いてある:
 
 DHCPでIPアドレスをとったときには、foreverとはならないので、リースが切れたら
 IPアドレスが削除されるようだ。
+
+起動中に
+[FAILED] Failed to start LSB: Bring up/down networking.
+See 'systemctl status network.service' for details.
+とでる。systemctl -l status network.serviceで次のようにでる。
+NetworkManagerが起動しているからsystemctl disable network.serviceで
+いいのか?
+
+    -bash-4.2# systemctl -l status network.service
+    ● network.service - LSB: Bring up/down networking
+       Loaded: loaded (/etc/rc.d/init.d/network; bad; vendor preset: disabled)
+       Active: failed (Result: exit-code) since Tue 2019-05-07 12:59:05 JST; 5min ago
+         Docs: man:systemd-sysv-generator(8)
+      Process: 3802 ExecStart=/etc/rc.d/init.d/network start (code=exited, status=6)
+    
+    May 07 12:59:05 diskless00 systemd[1]: Starting LSB: Bring up/down networking...
+    May 07 12:59:05 diskless00 systemd[1]: network.service: control process exited, code=exited status=6
+    May 07 12:59:05 diskless00 systemd[1]: Failed to start LSB: Bring up/down networking.
+    May 07 12:59:05 diskless00 systemd[1]: Unit network.service entered failed state.
+    May 07 12:59:05 diskless00 systemd[1]: network.service failed.
