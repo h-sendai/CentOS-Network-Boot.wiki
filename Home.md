@@ -147,6 +147,21 @@ firewalldの設定でtftpd、nfsdのアクセス許可をだすのが普通だ�
 
     # systemctl stop firewalld
     # systemctl disable firewalld
+
+時刻サーバーの設定
+
+CentOS 7では従来のntpdのかわりにchronyが入っている。アクセス許可の設定はntpdより
+chronyのほうが簡単なのでchronyを起動する。
+
+    # /etc/chronyd.conf
+    server の行に近場のntpサーバーを指定(ホスト名でもIPアドレスでもよい)
+    allow 192.168.10.0/24 (chronydにアクセスを許可するIPアドレスを書く)
+
+    root# systemctl enable chronyd
+    root# systemctl start  chronyd
+    (状態確認など)
+    root# systemctl status chronyd
+    root# chronyc tracking
     
 # initramfsの取り扱い
 
