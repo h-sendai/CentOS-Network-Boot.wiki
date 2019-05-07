@@ -49,24 +49,39 @@ tftpdの設定とpxelinux.0のコピー
     
 dhcpdの設定
 
+lease-timeを極端に短め(3分)にして不具合がないかどうかあぶりだす設定に
+しておく。実運用なら86400秒(1日)以上の長めがよい。
+
+MACアドレスを使って固定IPアドレスをわりあてる。
+
+192.168.10.110 - 192.168.10.120はMACアドレスが不明なPCでも
+ブート可能なように割り当てた。
+
+filenameは今後RasPiのネットワークブートの設定を入れられるように
+hostブロックに入れた。
+
+option host-nameの値はネットワークブートしたときに自動的にホスト名と
+して割り当てられる(hostnameコマンドで表示されるホスト名となる)。
+
     default-lease-time 180;
     max-lease-time 180;
     subnet 192.168.10.0 netmask 255.255.255.0 {
-            range 192.168.10.110 192.168.10.120;
+            range 192.168.10.120 192.168.10.130;
     }
     allow booting;
     allow bootp;
     class "pxeclients" {
        match if substring(option vendor-class-identifier, 0, 9) = "PXEClient";
        next-server 192.168.10.204;
-       filename "pxelinux.0";
+       # filename "pxelinux.0";
     }
     # 固定IPアドレスの割り当て
-    #host diskless {
-    #    hardware ethernet 01:02:03:04:05:06;
-    #    fixed-address 192.168.10.140;
-    #    option host-name "diskless";
-    #}
+    host diskless00 {
+        hardware ethernet 01:02:03:04:05:06;
+        fixed-address 192.168.10.110;
+        option host-name "diskless00";
+        filename "pxelinux.0";
+    }
 
 NFS rootの準備
 
