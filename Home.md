@@ -27,6 +27,8 @@ IPアドレスは
 
 ## サーバー側での設定
 
+### サーバー側パッケージのインストール
+
 Red Hatのドキュメントにしたがいサーバー側でのパッケージのインストール:
 
     yum install tftp-server xinetd dhcp syslinux dracut-network nfs-utils
@@ -36,18 +38,20 @@ Red Hatのドキュメントにしたがいサーバー側でのパッケージ�
     # /etc/dracut.conf
     add_dracutmodules+="nfs"
 
+### SELinux
+
 まずはお試しということでselinuxはoffにした。
 
     /etc/selinux/configでSELINUX=disabledに変更してリブート。
 
-tftpdの設定とpxelinux.0のコピー
+### tftpdの設定とpxelinux.0のコピー
 
     # systemctl enable --now tftp
     (enable --nowでenable化およびstartが行われる)
     # cp /usr/share/syslinux/pxelinux.0 /var/lib/tftpboot
     # mkdir -p /var/lib/tftpboot/pxelinux.cfg
     
-dhcpdの設定
+### dhcpdの設定
 
 lease-timeを極端に短め(3分)にして不具合がないかどうかあぶりだす設定に
 しておく。実運用なら86400秒(1日)以上の長めがよい。
@@ -83,7 +87,7 @@ option host-nameの値はネットワークブートしたときに自動的に�
         filename "pxelinux.0";
     }
 
-NFS rootの準備
+### NFS rootの準備
 
 /home/diskless-root/以下をnfsrootとなるようにした。
 /home/diskless-root/192.168.10.110/を192.168.10.110用rootとする。
@@ -91,6 +95,9 @@ NFS rootの準備
     # mkdir /home/diskless-root/192.168.10.110
     # yum install @Base kernel dracut-network nfs-utils NetworkManager
       --installroot=/home/diskless-root/192.168.10.110 --releasever=/
+
+Red HatのドキュメントにはNetworkManagerは入っていなかったが、これを
+インストールしておかないと、DHCPのre-leaseに失敗するのでインストールしておく。
 
 セットアップ後、パッケージをインストールする、アップデートするときは同様に
 --installroot、--releaseverを指定する:
@@ -101,13 +108,18 @@ NFS rootの準備
 /etc/exportsの設定
 
     /home/diskless-root 192.168.10.0/24(rw,no_root_squash)
+    # /home/diskless-home 192.168.10.0/24(rw,no_root_squash)
+
+diskless clientを複数個、起動するときで/homeを共有化する場合は
+/etc/exportsファイルに追加しておく。クライアント側はふつうに
+/etc/fstabにかいておけばよい。
 
 nfsサーバーの起動
 
     # systemctl enable nfs-server
     # systemctl start nfs-server
 
-kernelとinitramfs
+### kernelとinitramfs
 
 まずはテストのためpxeブート用に作られたinitramfsを使ってテスト
 を行う。
@@ -115,7 +127,7 @@ http://ftp.riken.jp/Linux/centos/7.6.1810/os/x86_64/images/pxeboot/
 からvmlinuzとinitrd.imgを取得し、/var/lib/tftpboot/{vmlinuz, initrd.img}
 としてコピー。
 
-pxelinux設定ファイル
+### pxelinux設定ファイル
 
 デフォルトのpxelinux設定ファイルは/var/lib/tftpboot/pxelinux.cfg/default
 ファイルに書いておく。appendはカーネルコマンド行になる。
@@ -140,7 +152,7 @@ console=の行はシリアルポートがコンソールになるように追加
 [pxelinux configuration](https://wiki.syslinux.org/wiki/index.php?title=PXELINUX#Configuration)
 に書いてある。
 
-firewalldの停止
+### firewalldの停止
 
 firewalldの設定でtftpd、nfsdのアクセス許可をだすのが普通だが、まずは
 起動確認を優先してfirewalldを停止する:
@@ -148,7 +160,7 @@ firewalldの設定でtftpd、nfsdのアクセス許可をだすのが普通だ�
     # systemctl stop firewalld
     # systemctl disable firewalld
 
-時刻サーバーの設定
+### 時刻サーバーの設定
 
 CentOS 7では従来のntpdのかわりにchronyが入っている。アクセス許可の設定はntpdより
 chronyのほうが簡単なのでchronyを起動する。
@@ -162,7 +174,11 @@ chronyのほうが簡単なのでchronyを起動する。
     (状態確認など)
     root# systemctl status chronyd
     root# chronyc tracking
-    
+
+### diskless clientの起動
+
+これでdiskless client側でPXEで起動するとdiskless clientとして起動する。
+
 # initramfsの取り扱い
 
 initramfsは従来は単一構成になっていて
