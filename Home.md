@@ -85,21 +85,22 @@ option host-nameの値はネットワークブートしたときに自動的に�
 
 NFS rootの準備
 
-/home/export-root/以下をnfsrootとなるようにした。
+/home/diskless-root/以下をnfsrootとなるようにした。
+/home/diskless-root/192.168.10.110/を192.168.10.110用rootとする。
 
-    # mkdir /home/exported-root
+    # mkdir /home/diskless-root/192.168.10.110
     # yum install @Base kernel dracut-network nfs-utils NetworkManager
-      --installroot=/home/exported-root --releasever=/
+      --installroot=/home/diskless-root/192.168.10.110 --releasever=/
 
 セットアップ後、パッケージをインストールする、アップデートするときは同様に
 --installroot、--releaseverを指定する:
 
-    # yum install package_name --installroot=/home/exported-root --releasever=/
-    # yum update --installroot=/home/exported-root --releasever=/
+    # yum install package_name --installroot=/home/diskless-root/192.168.10.110 --releasever=/
+    # yum update --installroot=/home/diskless-root/192.168.10.110 --releasever=/
     
 /etc/exportsの設定
 
-    /home/exported-root 192.168.10.0/24(rw,no_root_squash)
+    /home/diskless-root 192.168.10.0/24(rw,no_root_squash)
 
 nfsサーバーの起動
 
@@ -123,7 +124,7 @@ pxelinux設定ファイル
 
     label rhel7
         kernel vmlinuz
-        append initrd=initrd.img root=nfs:192.168.10.204:/home/exported-root rw selinux=0 console=ttyS0,38400n8
+        append initrd=initrd.img root=nfs:192.168.10.204:/home/diskless-root/192.168.10.110 rw selinux=0 console=ttyS0,38400n8
 
 192.168.10.204はサーバーのIPアドレス。
 console=の行はシリアルポートがコンソールになるように追加した。
