@@ -438,6 +438,43 @@ foreverになっているのでこれでよいはず。
 swapが必要ならswapのみのディスクを付けるというのが現実的解か?
 その他zram, zswapなど圧縮してメモリ上に確保というのもあるようだ。
 
+# /usrの分離
+
+CentOS 7では@Baseその他若干のパッケージをいれたところで
+以下のようにディスクを使用している:
+
+    0       bin
+    0       home
+    0       lib
+    0       lib64
+    0       media
+    0       mnt
+    0       opt
+    0       proc
+    0       run
+    0       sbin
+    0       srv
+    0       sys
+    4       dev
+    4       tmp
+    11976   etc
+    28508   root
+    65880   boot
+    405424  var
+    906188  usr
+
+/usrはマシンの設定ファイルなどはないので各diskless client間で
+共有することができる。
+
+/home/diskless-usrに/usr以下のファイルを全部コピーして
+/etc/exportsでexportし、diskless client側の/etc/fstabに相当する
+ファイルに
+
+    192.168.10.204:/home/diskless-usr /usr nfs defaults 0 0
+
+と書けばdiskless client側で/usrはnfs mountされたものが使える
+ようになる。
+
 # log
 
 だいたい上のRed Hatのストレージ管理ガイドどおりでよいようだが、
