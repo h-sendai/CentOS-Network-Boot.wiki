@@ -522,6 +522,38 @@ CentOS 7では@Baseその他若干のパッケージをいれたところで
 と書けばdiskless client側で/usrはnfs mountされたものが使える
 ようになる。
 
+# mount --bindの利用
+
+Linuxではディレクトリをmountすることができる。
+
+    mount --bind /0/dir-a /1/dir-b
+
+dir-aとdir-bの中身は同一になる。さらに/1/dir-bをnfs exportすることも
+できる。
+
+dfコマンドではマウントしていることがわからない。findmntコマンドを
+使う。dfに似せるにはfindmnt -Dとする:
+
+    root@hspc00# findmnt -D
+    SOURCE                 FSTYPE     SIZE   USED  AVAIL USE% TARGET
+    devtmpfs               devtmpfs   7.3G      0   7.3G   0% /dev
+    tmpfs                  tmpfs      7.3G      0   7.3G   0% /dev/shm
+    tmpfs                  tmpfs      7.3G   768K   7.3G   0% /run
+    tmpfs                  tmpfs      7.3G      0   7.3G   0% /sys/fs/cgroup
+    /dev/sda3              xfs      913.1G    32G 881.1G   4% /
+    /dev/sda1              xfs          2G 233.5M   1.8G  11% /boot
+    tmpfs                  tmpfs      1.5G      0   1.5G   0% /run/user/5001
+    /dev/sda3[/home/dir-a] xfs      913.1G    32G 881.1G   4% /home/dir-b
+
+fstabに書くには
+
+    /home/dir-a /home/dir-b none bind 0 0
+
+と書く。3番目のフィールドはfilesystem typeで、mount --bindする
+場合はnoneでよい。
+
+この機能を使うと/usrの共有が楽になるかもしれない。
+
 # log
 
 だいたい上のRed Hatのストレージ管理ガイドどおりでよいようだが、
