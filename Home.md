@@ -256,6 +256,53 @@ initramfsを作るPCと違うNICを使っている場合は注意が必要で、
 として作った全部入りinitramfsとvmlinuz-3.10.0-957.10.1.el7.x86_64の組合せ
 でdiskless clientを起動することができた。
 
+# CentOSに入っていないドライバをinitrd.imgに入れる
+
+CentOS 7に入っていないドライバの例としてIntel 100Mbps NICのドライバ
+e100を入れたinitrd.imgを作って、e100 NICが付いているPCをネットワーク
+ブートしてみた。
+
+e100ドライバはelrepoのkmod-e100パッケージに含まれている。
+elrepoからパッケージをインストールする設定は
+[ELRepo: Home Page](http://elrepo.org/tiki/tiki-index.php) に
+書かれている。設定後、yum install kmod-e100でe100ドライバを
+インストールした。e100パッケージを作ったカーネルバージョンと
+kmod-e100をインストールしたカーネルのバージョン(3.10.0-957.10.1.el7.x86_64)
+が違うようでrpm -qlで見ると
+
+    /etc/depmod.d/kmod-e100.conf
+    /lib/modules/3.10.0-862.el7.x86_64
+    /lib/modules/3.10.0-862.el7.x86_64/extra
+    /lib/modules/3.10.0-862.el7.x86_64/extra/e100
+    /lib/modules/3.10.0-862.el7.x86_64/extra/e100/e100.ko
+    /usr/share/doc/kmod-e100-3.5.24
+    /usr/share/doc/kmod-e100-3.5.24/GPL-v2.0.txt
+
+とファイルが配置された。/lib/modules/3.10.0-862.el7.x86_64/
+には今回インストールしたe100ドライバの他にはなにもない。
+使用中のカーネルバージョンモジュールの下にweak-updatesというディレクトリ
+が作られ、下のようにシンボリックリンクが張ってあった:
+
+    /lib/modules/3.10.0-957.10.1.el7.x86_64/weak-updates/e100/e100.ko ->
+    /lib/modules/3.10.0-862.el7.x86_64/extra/e100/e100.ko
+
+このあと
+
+    root# dracut --no-hostonly initrd.img
+
+でinitramfsを作成するとe100ドライバも含まれたinitramfsができた。
+lsinitrd initrd.imgで見ると
+
+    usr/lib/modules/3.10.0-862.el7.x86_64/extra/e100/e100.ko
+    usr/lib/modules/3.10.0-957.10.1.el7.x86_64/weak-updates/e100/e100.ko ->
+    ../../../3.10.0-862.el7.x86_64/extra/e100/e100.ko
+
+のようになっていた。
+
+e100が入ったinitrdでネットワークブートしてみると無事e100 NICが使える
+ようになっていて、実際にIPアドレスを割り当て、ping、sshで通信が
+できることを確認した。
+
 # /etc/sysconfig/network-scripts/ifcfg-*
 
 network-scripts/ifcfg-enp63sは次のようになっていた。
