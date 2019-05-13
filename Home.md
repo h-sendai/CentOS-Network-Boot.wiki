@@ -7,7 +7,8 @@ Intel PXE (PreBoot eXecution Environment)を使ってCentOS 7を
 - [Red Hatドキュメント](#redhat-document)
 - [ネットワークブート動作原理](#operating-principle)
 - [構成モデル](#model)
-- [サーバーセットアップ](#setserver)
+- [サーバーセットアップ](#server-setup)
+- [initramfsの取り扱い](#initramfs)
 
 ## <a name="redhat-document">Red Hat Document</a>
 
@@ -51,7 +52,7 @@ IPアドレスは以下のものを使用する:
 - クライアント: HP xw4400 (NICはbroadcomでLinuxのドライバ名はtg3。Linuxを起動するとenp63s0
 として認識される。)
 
-## <a name="#setserver">サーバーセットアップ</a>
+## <a name="server-setup">サーバーセットアップ</a>
 
 以下のものがサーバー側で必要。
 
@@ -226,7 +227,7 @@ chronyのほうが簡単なのでchronyを起動する。
 
 これでdiskless client側でPXEで起動するとdiskless clientとして起動する。
 
-# initramfsの取り扱い
+## <a name="initramfs">initramfsの取り扱い</a>
 
 initramfsは従来は単一構成になっていて
 
@@ -251,7 +252,7 @@ initramfsに入っているファイル一覧を見るにはlsinitrdコマンド
 
 とする。
 
-# initramfsの作り方
+### initramfsの作り方
 
 kernelが起動するときには、initramfsをメモリにロードして、そのなかに入っている
 ドライバなどを利用することになる。
