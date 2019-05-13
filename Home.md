@@ -397,166 +397,39 @@ dracut initrdが作ったようだ。
     PREFIX="24"
     TYPE=Ethernet
 
-# disklessクライアント側dhclientのコマンド
+## routing
 
-ps コマンドでみると次のようになっている:
+上のようにして起動したシステムのルーティングテーブルは以下のように
+なっている:
 
-    PID TTY      STAT   TIME COMMAND
-    3788 ?        S      0:00 /sbin/dhclient -d -q -sf /usr/libexec/nm-dhcp-helper -pf
-    /var/run/dhclient-enp63s0.pid -lf /var/lib/NetworkManager/
-    dhclient-f1db6d45-aa4e-44d1-aa63-24fa69ae9d5a-enp63s0.lease
-    -cf /var/lib/NetworkManager/dhclient-enp63s0.conf enp63s0
-    (長いので途中で折り返し)
+    # ip r
+    192.168.10.0/24 dev enp63s0 proto kernel scope link src 192.168.10.110
 
-# dhclientのログ
+## Linux起動後、staticではなくdhcpでIPアドレスをつける方法
 
-テスト用にサーバー側default-lease-time 180、max-lease-time 180とした
-ときのdiskless client側dhclientのログ(journalctl --since=today | grep dhclient):
-
-    Apr 26 12:48:08 localhost dhclient[1838]: DHCPDISCOVER on enp63s0 to 255.255.255.255 port 67 interval 5 (xid=0x3fd2ca28)
-    Apr 26 12:48:08 localhost dhclient[1838]: DHCPREQUEST on enp63s0 to 255.255.255.255 port 67 (xid=0x3fd2ca28)
-    Apr 26 12:48:08 localhost dhclient[1838]: DHCPOFFER from 192.168.10.204
-    Apr 26 12:48:08 localhost dhclient[1838]: DHCPACK from 192.168.10.204 (xid=0x3fd2ca28)
-    Apr 26 12:48:10 localhost dhclient[1838]: bound to 192.168.10.110 -- renewal in 71 seconds.
-    Apr 26 12:48:17 localhost.localdomain NetworkManager[3648]: <info>  [1556282897.8181] dhcp-init: Using DHCP client 'dhclient'
-    Apr 26 12:48:18 localhost.localdomain NetworkManager[3648]: <info>  [1556282898.4392] dhcp4 (enp63s0): dhclient started with pid 3788
-    Apr 26 12:48:18 localhost.localdomain dhclient[3788]: DHCPREQUEST on enp63s0 to 255.255.255.255 port 67 (xid=0x693cc60c)
-    Apr 26 12:48:18 localhost.localdomain dhclient[3788]: DHCPACK from 192.168.10.204 (xid=0x693cc60c)
-    Apr 26 12:48:18 localhost.localdomain dhclient[3788]: bound to 192.168.10.110 -- renewal in 87 seconds.
-    Apr 26 12:49:45 localhost.localdomain dhclient[3788]: DHCPREQUEST on enp63s0 to 192.168.10.204 port 67 (xid=0x693cc60c)
-    Apr 26 12:49:46 localhost.localdomain dhclient[3788]: DHCPACK from 192.168.10.204 (xid=0x693cc60c)
-    Apr 26 12:49:46 localhost.localdomain dhclient[3788]: bound to 192.168.10.110 -- renewal in 89 seconds.
-    Apr 26 12:51:15 localhost.localdomain dhclient[3788]: DHCPREQUEST on enp63s0 to 192.168.10.204 port 67 (xid=0x693cc60c)
-    Apr 26 12:51:15 localhost.localdomain dhclient[3788]: DHCPACK from 192.168.10.204 (xid=0x693cc60c)
-    Apr 26 12:51:15 localhost.localdomain dhclient[3788]: bound to 192.168.10.110 -- renewal in 92 seconds.
-    Apr 26 12:52:47 localhost.localdomain dhclient[3788]: DHCPREQUEST on enp63s0 to 192.168.10.204 port 67 (xid=0x693cc60c)
-    Apr 26 12:52:47 localhost.localdomain dhclient[3788]: DHCPACK from 192.168.10.204 (xid=0x693cc60c)
-    Apr 26 12:52:47 localhost.localdomain dhclient[3788]: bound to 192.168.10.110 -- renewal in 88 seconds.
-    Apr 26 12:54:15 localhost.localdomain dhclient[3788]: DHCPREQUEST on enp63s0 to 192.168.10.204 port 67 (xid=0x693cc60c)
-    Apr 26 12:54:15 localhost.localdomain dhclient[3788]: DHCPACK from 192.168.10.204 (xid=0x693cc60c)
-    Apr 26 12:54:15 localhost.localdomain dhclient[3788]: bound to 192.168.10.110 -- renewal in 86 seconds.
-    Apr 26 12:55:41 localhost.localdomain dhclient[3788]: DHCPREQUEST on enp63s0 to 192.168.10.204 port 67 (xid=0x693cc60c)
-    Apr 26 12:55:41 localhost.localdomain dhclient[3788]: DHCPACK from 192.168.10.204 (xid=0x693cc60c)
-    Apr 26 12:55:41 localhost.localdomain dhclient[3788]: bound to 192.168.10.110 -- renewal in 84 seconds.
-
-# pstreeの出力
-
-    systemd-+-NetworkManager-+-dhclient
-            |                `-2*[{NetworkManager}]
-            |-abrt-dbus---2*[{abrt-dbus}]
-            |-abrt-watch-log
-            |-abrtd
-            |-atd
-            |-chronyd
-            |-crond
-            |-dbus-daemon
-            |-gssproxy---5*[{gssproxy}]
-            |-2*[login---bash]
-            |-lsmd
-            |-lvmetad
-            |-polkitd---6*[{polkitd}]
-            |-rngd
-            |-rpcbind
-            |-smartd
-            |-sshd---sshd---bash---pstree
-            |-systemd-journal
-            |-systemd-logind
-            `-systemd-udevd
-
-# systemctl status NetworkManagerの出力
-
-    -bash-4.2# systemctl status NetworkManager
-    ● NetworkManager.service - Network Manager
-       Loaded: loaded (/usr/lib/systemd/system/NetworkManager.service; enabled; vendor preset: enabled)
-       Active: active (running) since Fri 2019-04-26 12:48:17 UTC; 2h 36min ago
-         Docs: man:NetworkManager(8)
-     Main PID: 3648 (NetworkManager)
-       CGroup: /system.slice/NetworkManager.service
-               ├─3648 /usr/sbin/NetworkManager --no-daemon
-               └─3788 /sbin/dhclient -d -q -sf /usr/libexec/nm-dhcp-helper -pf /v...
-    
-    Apr 26 15:23:14 localhost.localdomain NetworkManager[3648]: <info>  [15562921...
-    Apr 26 15:23:14 localhost.localdomain NetworkManager[3648]: <info>  [15562921...
-    Apr 26 15:23:14 localhost.localdomain dhclient[3788]: bound to 192.168.10.110...
-    Apr 26 15:24:24 localhost.localdomain dhclient[3788]: DHCPREQUEST on enp63s0 ...
-    Apr 26 15:24:24 localhost.localdomain dhclient[3788]: DHCPACK from 192.168.10...
-    Apr 26 15:24:24 localhost.localdomain NetworkManager[3648]: <info>  [15562922...
-    Apr 26 15:24:24 localhost.localdomain NetworkManager[3648]: <info>  [15562922...
-    Apr 26 15:24:24 localhost.localdomain NetworkManager[3648]: <info>  [15562922...
-    Apr 26 15:24:24 localhost.localdomain NetworkManager[3648]: <info>  [15562922...
-    Apr 26 15:24:24 localhost.localdomain dhclient[3788]: bound to 192.168.10.110...
-    Hint: Some lines were ellipsized, use -l to show in full.
-
-
-# static IP address
-
-以上の方法だと、dhcpのleaseが切れるまえにDHCPREQUESTをだして
-IPアドレスを更新するようになる。
-固定IPアドレスにするにはpxelinuxの設定ファイル
-(/var/lib/tftpboot/pxelinux.cfg/C0A80A6Eなど)で指定する
-カーネルコマンドラインにip=を追加する。
-指定するパラメータはman dracut.cmdlineを見るとかいてある:
-
-    ip=<client-IP>:[<peer>]:<gateway-IP>:<netmask>:<client_hostname>:<interface>:{none|off|dhcp|on|any|dhcp6|auto6|ibft}
-
-peer, gateway-IPは必要ない場合は指定しなくてよい。
-dhcpを使わない場合は最後に none を指定する(autoconfigurationなしの意味)。
-
-例: 192.168.10.110/24をenp63s0に付ける場合
-
-    ip=192.168.10.110:::24:diskless00:enp63s0:none
-
-pxelinux.cfg/C0A80A6E全体は次のようになる。長くなるので(->)で折り返しているが
-実際は1行で書く:
+Linux起動後もdhcpでIPアドレスを付ける場合はpxelinuxの設定
+(/var/lib/tftpboot/pxelinux.cfg/{default,C0A80A6Eなど}でip=の部分をのぞき、
 
     default rhel7
+
     label rhel7
         kernel vmlinuz
         append initrd=initrd.img root=nfs:192.168.10.204:/home/diskless-root/192.168.10.110 (->)
-        rw selinux=0 console=ttyS0,38400n8 ip=192.168.10.110:::24:diskless00:enp63s0:none
-        serial 0 38400
+        rw selinux=0 console=ttyS0,38400n8
 
-最後のserial 0 38400はpxelinux.0の出力をシリアルに出すコマンドで、
-0はttyS0 (com1)を表す。38400は38400bpsで出力するように指定している
-もの。ただしあまり出力はされず、vmlinuzとinitramfsのダウンロード状況
-を示す ... がプログレスバー風に表示されるのみである。
+と書く。さらにdiskless clientのroot filesystemの用意でNetworkManagerをインストール
+しておくことが必要。
 
-これでできる/etc/sysconfig/network-scripts/ifcfg-NICは次のとおり:
+    # yum install @Base kernel dracut-network nfs-utils NetworkManager
+      --installroot=/home/diskless-root/192.168.10.110 --releasever=/
 
-    # Generated by dracut initrd
-    NAME="enp63s0"
-    DEVICE="enp63s0"
-    ONBOOT=yes
-    NETBOOT=yes
-    UUID="08f3da0f-daae-4d64-9355-76c8209f100b"
-    IPV6INIT=yes
-    BOOTPROTO=none
-    IPADDR="192.168.10.110"
-    PREFIX="24"
-    TYPE=Ethernet
-
-ip aコマンドで見ると、次のようにvalid_lft、perferred_lftがともに
-foreverになっているのでこれでよいはず。
-
-    2: enp63s0: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc mq state UP group default qlen 1000
-    link/ether 00:1c:c4:a1:f4:e4 brd ff:ff:ff:ff:ff:ff
-    inet 192.168.10.110/24 brd 192.168.10.255 scope global enp63s0
-       valid_lft forever preferred_lft forever
-
-宿題: ip rでroutingを見ると
-
-    192.168.10.0/24 dev enp63s0 proto kernel scope link src 192.168.10.110
-    192.168.10.0/24 dev enp63s0 proto kernel scope link src 192.168.10.110 metric 100
-
-のように2行でてくるがこれでいいのか?
-
-# swap
+## swap
 
 ネットワークブートしてもディスクがあるなら普通にsdaなどとしてアクセスできるので
 swapが必要ならswapのみのディスクを付けるというのが現実的解か?
 その他zram, zswapなど圧縮してメモリ上に確保というのもあるようだ。
 
-# /usrの分離
+## /usrの分離
 
 CentOS 7では@Baseその他若干のパッケージをいれたところで
 以下のようにディスクを使用している:
@@ -593,7 +466,7 @@ CentOS 7では@Baseその他若干のパッケージをいれたところで
 と書けばdiskless client側で/usrはnfs mountされたものが使える
 ようになる。
 
-# mount --bindの利用
+## mount --bindの利用
 
 Linuxではディレクトリをmountすることができる。
 
@@ -624,63 +497,3 @@ fstabに書くには
 場合はnoneでよい。
 
 この機能を使うと/usrの共有が楽になるかもしれない。
-
-# log
-
-だいたい上のRed Hatのストレージ管理ガイドどおりでよいようだが、
-kernelとinitramfs(とくにinitramfs)の作成の習得ができていなくて
-ブートしなかった。
-server worldのページは
-http://ftp.riken.jp/Linux/centos/7.6.1810/os/x86_64/images/pxeboot/
-からvmlinuzとinitrd.imgを持ってくるとなっていたのでこれらを使うと
-うまくブートすることができた(カーネルが古いのでなんとかしないといけない)。
-
-あとdhcpのリース時間を600秒とセットしていたらどうもre-leaseするタイミングで
-NFSにアクセスできなくなっているような(今後の課題)。
-次の日試してみたらつぶれなくなった。理由は不明。
-そういえば手動でIPアドレスの設定ができるかどうか試そうと思って
-NetworkManager-tui (nmtuiが入っている) をdiskless client側で
-入れた気がする(あとで確認する)。このときNetworkManagerが
-入ったか。
-
-diskless client側でNetworkManagerが使えるようになっていないと
-dhclientが走らず、dhcp leaseが切れたところで、re-leaseできずに
-通信ができなくなるようだ。
-
-    # yum install @Base kernel dracut-network nfs-utils
-
-ではNetworkManagerがインストールされないのでNetworkManagerパッケージ
-も入れる必要がある。
-DHCPでとったIPアドレスのリースが切れるまでの時間はip aコマンドの
-
-    valid_lft 124sec preferred_lft 124sec
-
-の行でわかる。
-ip-address(1)にリースが切れたらどうなるか書いてある:
-
-    valid_lft LFT
-    the valid lifetime of this address; see section 5.5.4 of RFC 4862. When it
-    expires, the address is removed by the kernel.  Defaults to forever.
-
-DHCPでIPアドレスをとったときには、foreverとはならないので、リースが切れたら
-IPアドレスが削除されるようだ。
-
-起動中に
-[FAILED] Failed to start LSB: Bring up/down networking.
-See 'systemctl status network.service' for details.
-とでる。systemctl -l status network.serviceで次のようにでる。
-NetworkManagerが起動しているからsystemctl disable network.serviceで
-いいのか?
-
-    -bash-4.2# systemctl -l status network.service
-    ● network.service - LSB: Bring up/down networking
-       Loaded: loaded (/etc/rc.d/init.d/network; bad; vendor preset: disabled)
-       Active: failed (Result: exit-code) since Tue 2019-05-07 12:59:05 JST; 5min ago
-         Docs: man:systemd-sysv-generator(8)
-      Process: 3802 ExecStart=/etc/rc.d/init.d/network start (code=exited, status=6)
-    
-    May 07 12:59:05 diskless00 systemd[1]: Starting LSB: Bring up/down networking...
-    May 07 12:59:05 diskless00 systemd[1]: network.service: control process exited, code=exited status=6
-    May 07 12:59:05 diskless00 systemd[1]: Failed to start LSB: Bring up/down networking.
-    May 07 12:59:05 diskless00 systemd[1]: Unit network.service entered failed state.
-    May 07 12:59:05 diskless00 systemd[1]: network.service failed.
