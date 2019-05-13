@@ -166,7 +166,8 @@ nfsサーバーの起動
 を行う。
 http://ftp.riken.jp/Linux/centos/7.6.1810/os/x86_64/images/pxeboot/
 からvmlinuzとinitrd.imgを取得し、/var/lib/tftpboot/{vmlinuz, initrd.img}
-としてコピー。
+としてコピー。chmod 6444 vmlinuz initrd.imgしてtftpdプロセスが読めるように
+しておく。
 
 ### pxelinux設定ファイル
 
@@ -264,13 +265,14 @@ initramfsはディスクがある環境ではyum updateなどでカーネルが�
 
 基本的には
 
-    sudo dracut myinitrd.img
+    sudo dracut initrd.img
+    chmod 644 initrd.img
 
 とするとカレントディレクトリに、コマンド実行時に稼働中のバージョンの
-カーネル用initramfs.imgファイルができる。
+カーネル用initrd.imgファイルができる。
 カーネルのバージョンを指定したい場合は
 
-    sudo dracut myinitrd.img 3.10.0-957.10.1.el7.x86_64
+    sudo dracut initrd.img 3.10.0-957.10.1.el7.x86_64
 
 のようにしてカーネルバージョンを指定する。利用可能なバージョンは
 
@@ -285,14 +287,14 @@ ixgbe.koは入っていない。
 
 全部入りinitramfsを作るには
 
-    dracut --no-hostonly myinitrd.img
+    dracut --no-hostonly initrd.img
 
 とする。
 
 入れるドライバを指定したい場合は--addで指定する。diskless用にnfsドライバを
 入れたいときは
 
-    dracut --add nfs myinitrd.img
+    dracut --add nfs initrd.img
 
 とする。
 
@@ -302,7 +304,7 @@ initramfsを作るPCと違うNICを使っている場合は注意が必要で、
 
 3.10.0-957.10.1.el7.x86_64が最新カーネルのPCで
 
-    dracut --no-hostonly myinitrd.img
+    dracut --no-hostonly initrd.img
 
 として作った全部入りinitramfsとvmlinuz-3.10.0-957.10.1.el7.x86_64の組合せ
 でdiskless clientを起動することができた。
