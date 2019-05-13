@@ -8,7 +8,7 @@ Intel PXE (PreBoot eXecution Environment)を使ってCentOS 7を
 - [ネットワークブート動作原理](#operating-principle)
 - [構成モデル](#model)
 - [サーバーセットアップ](#server-setup)
-- [initramfsの取り扱い](#initramfs)
+- [initramfsの作りかた](#initramfs)
 
 ## <a name="redhat-document">Red Hat Document</a>
 
@@ -238,7 +238,7 @@ chronyのほうが簡単なのでchronyを起動する。
 
 これでdiskless client側でPXEで起動するとdiskless clientとして起動する。
 
-## <a name="initramfs">initramfsの取り扱い</a>
+## <a name="initramfs">initramfsの作りかた</a>
 
 initramfsは従来は単一構成になっていて
 
