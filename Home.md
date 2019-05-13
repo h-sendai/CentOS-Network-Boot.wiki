@@ -48,7 +48,8 @@ IPアドレスは以下のものを使用する:
 以下の機器で動作確認を行った。
 
 - サーバー: Dell precision Workstation T3400
-- クライアント: HP xw4400 (NICはbroadcomでLinuxのドライバ名はtg3)
+- クライアント: HP xw4400 (NICはbroadcomでLinuxのドライバ名はtg3。Linuxを起動するとenp63s0
+として認識される。)
 
 ## <a name="#server-setup">サーバーセットアップ</a>
 
@@ -129,7 +130,7 @@ option host-nameの値はネットワークブートしたときに自動的に�
 /home/diskless-root/192.168.10.110/を192.168.10.110用rootとする。
 
     # mkdir /home/diskless-root/192.168.10.110
-    # yum install @Base kernel dracut-network nfs-utils NetworkManager
+    # yum install @Base kernel dracut-network nfs-utils
       --installroot=/home/diskless-root/192.168.10.110 --releasever=/
 
 Red HatのドキュメントにはNetworkManagerは入っていなかったが、これを
@@ -166,16 +167,26 @@ http://ftp.riken.jp/Linux/centos/7.6.1810/os/x86_64/images/pxeboot/
 ### pxelinux設定ファイル
 
 デフォルトのpxelinux設定ファイルは/var/lib/tftpboot/pxelinux.cfg/default
-ファイルに書いておく。appendはカーネルコマンド行になる。
+ファイルに書いておく。appendはカーネルコマンド行になる。長くなるので
+(->)で折り返しているが1行で書く。
 
     default rhel7
 
     label rhel7
         kernel vmlinuz
-        append initrd=initrd.img root=nfs:192.168.10.204:/home/diskless-root/192.168.10.110 rw selinux=0 console=ttyS0,38400n8
+        append initrd=initrd.img root=nfs:192.168.10.204:/home/diskless-root/192.168.10.110 (->)
+        ip=192.168.10.110:::24:diskless00:enp63s0:none rw selinux=0 console=ttyS0,38400n8
+
+ip=のフォーマットはman dracut.cmdlineを見ると書いてある。
+
+    ip=<client-IP>:[<peer>]:<gateway-IP>:<netmask>:<client_hostname>:<interface>:{none|off|dhcp|on|any|dhcp6|auto6|ibft}
+
+peer, gateway-IPは必要ない場合は指定しなくてよい。
+dhcpを使わない場合は最後に none を指定する(autoconfigurationなしの意味)。
 
 192.168.10.204はサーバーのIPアドレス。
 console=の行はシリアルポートがコンソールになるように追加した。
+
 
 ディスクレスマシンごとに設定することも可能（マシンごとに/varを変えるなどするときに
 使う）。ディスクレスマシンのMACアドレスか、IPアドレスをファイル名にする。
