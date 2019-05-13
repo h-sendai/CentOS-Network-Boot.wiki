@@ -9,7 +9,7 @@ Intel PXE (PreBoot eXecution Environment)を使ってCentOS 7を
 - [構成モデル](#model)
 - [サーバーセットアップ](#server-setup)
 - [initramfsの作りかた](#initramfs)
-
+- [CentOS7に入っていないドライバをinitramfsにいれる](#initramfs-not-in-centos7)
 ## <a name="redhat-document">Red Hat Document</a>
 
 - [Red Hat Storage Administration Guide](https://access.redhat.com/documentation/en-us/red_hat_enterprise_linux/7/html/storage_administration_guide/index) [Chapter 24 Setting up a Remote Diskless System](https://access.redhat.com/documentation/en-us/red_hat_enterprise_linux/7/html/storage_administration_guide/ch-disklesssystems)
@@ -316,7 +316,7 @@ initramfsを作るPCと違うNICを使っている場合は注意が必要で、
 として作った全部入りinitramfsとvmlinuz-3.10.0-957.10.1.el7.x86_64の組合せ
 でdiskless clientを起動することができた。
 
-# CentOSに入っていないドライバをinitrd.imgに入れる
+## <a name="initramfs-not-in-centos7"> CentOSに入っていないドライバをinitrd.imgに入れる</a>
 
 CentOS 7に入っていないドライバの例としてIntel 100Mbps NICのドライバ
 e100を入れたinitrd.imgを作って、e100 NICが付いているPCをネットワーク
