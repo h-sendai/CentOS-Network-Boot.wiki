@@ -179,7 +179,12 @@ http://ftp.riken.jp/Linux/centos/7.6.1810/os/x86_64/images/pxeboot/
 ### pxelinux設定ファイル
 
 デフォルトのpxelinux設定ファイルは/var/lib/tftpboot/pxelinux.cfg/default
-ファイルに書いておく。appendはカーネルコマンド行になる。長くなるので
+ファイルに書いておく。
+あるいはpxelinux.0が利用したIPアドレスを16進に変換したファイルに
+書いておくことが可能である。たとえば192.168.10.110なら
+/var/lib/tftpboot/pxelinux.cfg/C0A80A6Eに書く。
+
+appendはカーネルコマンド行になる。長くなるので
 (->)で折り返しているが1行で書く。
 
     default rhel7
@@ -188,6 +193,9 @@ http://ftp.riken.jp/Linux/centos/7.6.1810/os/x86_64/images/pxeboot/
         kernel vmlinuz
         append initrd=initrd.img root=nfs:192.168.10.204:/home/diskless-root/192.168.10.110 (->)
         ip=192.168.10.110:::24:diskless00:enp63s0:none rw selinux=0 console=ttyS0,38400n8
+
+pxelinuxの出力をserialに出すにはkernel、appendのインデントのレベルで
+serial 0 38400を追加する(0はttyS0、38400bps)。
 
 ip=のフォーマットはman dracut.cmdlineを見ると書いてある。
 
@@ -363,7 +371,15 @@ e100が入ったinitrdでネットワークブートしてみると無事e100 NI
 ようになっていて、実際にIPアドレスを割り当て、ping、sshで通信が
 できることを確認した。
 
-# /etc/sysconfig/network-scripts/ifcfg-*
+## Homeの共有化
+
+複数のdiskless clientがあって/homeを共有化したいときは
+NFSサーバー側でexportしておいて、クライアントの/etc/fstabに
+書いておけばよい。
+
+    192.168.10.204:/home /home nfs defaults 0 0
+
+## /etc/sysconfig/network-scripts/ifcfg-*
 
 network-scripts/ifcfg-enp63sは次のようになっていた。
 dracut initrdが作ったようだ。
@@ -374,9 +390,11 @@ dracut initrdが作ったようだ。
     DEVICE="enp63s0"
     ONBOOT=yes
     NETBOOT=yes
-    UUID="f1db6d45-aa4e-44d1-aa63-24fa69ae9d5a"
+    UUID="db3b8436-7dd7-4d42-8206-6f036dcedb5e"
     IPV6INIT=yes
-    BOOTPROTO=dhcp
+    BOOTPROTO=none
+    IPADDR="192.168.10.111"
+    PREFIX="24"
     TYPE=Ethernet
 
 # disklessクライアント側dhclientのコマンド
@@ -469,13 +487,6 @@ ps コマンドでみると次のようになっている:
     Apr 26 15:24:24 localhost.localdomain dhclient[3788]: bound to 192.168.10.110...
     Hint: Some lines were ellipsized, use -l to show in full.
 
-# Homeの共有化
-
-複数のdiskless clientがあって/homeを共有化したいときは
-NFSサーバー側でexportしておいて、クライアントの/etc/fstabに
-書いておけばよい。
-
-    192.168.10.204:/home /home nfs defaults 0 0
 
 # static IP address
 
