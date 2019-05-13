@@ -7,7 +7,7 @@ Intel PXE (PreBoot eXecution Environment)を使ってCentOS 7を
 - [Red Hatドキュメント](#redhat-document)
 - [ネットワークブート動作原理](#operating-principle)
 - [構成モデル](#model)
-- [サーバーセットアップ](#server-setup)
+- [サーバーセットアップ](#setserver)
 
 ## <a name="redhat-document">Red Hat Document</a>
 
@@ -51,7 +51,7 @@ IPアドレスは以下のものを使用する:
 - クライアント: HP xw4400 (NICはbroadcomでLinuxのドライバ名はtg3。Linuxを起動するとenp63s0
 として認識される。)
 
-## <a name="#server-setup">サーバーセットアップ</a>
+## <a name="#setserver">サーバーセットアップ</a>
 
 以下のものがサーバー側で必要。
 
