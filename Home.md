@@ -393,7 +393,7 @@ dracut initrdが作ったようだ。
     UUID="db3b8436-7dd7-4d42-8206-6f036dcedb5e"
     IPV6INIT=yes
     BOOTPROTO=none
-    IPADDR="192.168.10.111"
+    IPADDR="192.168.10.110"
     PREFIX="24"
     TYPE=Ethernet
 
