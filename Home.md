@@ -145,8 +145,15 @@ NetworkManagerは必要ない。固定IPアドレスを割り当てる方法に�
 
     # yum install package_name --installroot=/home/diskless-root/192.168.10.110 --releasever=/
     # yum update --installroot=/home/diskless-root/192.168.10.110 --releasever=/
-    
-/etc/exportsの設定
+
+ディスクレスクライアント側のrootパスワードを付けるにはchrootして
+
+    # chroot /home/diskless-root/192.168.10.110 /bin/bash
+    # passwd
+
+のようにする。一般ユーザーの設定もchrootするとできる。
+
+サーバーのNFS exportsの設定は/etc/exportsに書く。
 
     /home/diskless-root 192.168.10.0/24(rw,no_root_squash)
     # /home/diskless-home 192.168.10.0/24(rw,no_root_squash)
