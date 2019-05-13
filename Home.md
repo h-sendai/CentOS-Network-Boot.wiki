@@ -134,8 +134,11 @@ option host-nameの値はネットワークブートしたときに自動的に�
     # yum install @Base kernel dracut-network nfs-utils
       --installroot=/home/diskless-root/192.168.10.110 --releasever=/
 
-Red HatのドキュメントにはNetworkManagerは入っていなかったが、これを
-インストールしておかないと、DHCPのre-leaseに失敗するのでインストールしておく。
+(註: Linux起動後もdhcpでアドレスを取得し、ときどきrenewalするなら
+NetworkManagerを入れておく。
+この解説文書では「構成モデル」で書いたように固定IPアドレスを割り当てるので
+NetworkManagerは必要ない。固定IPアドレスを割り当てる方法については
+下のip=カーネルコマンドラインを見よ)。
 
 セットアップ後、パッケージをインストールする、アップデートするときは同様に
 --installroot、--releaseverを指定する:
