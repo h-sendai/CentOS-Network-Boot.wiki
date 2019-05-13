@@ -1,8 +1,10 @@
 # CentOS-Network-Boot
 
-とりあえず情報メモ
+- [Red Hatドキュメント](#redhat-document)
+- [ネットワークブート動作原理](#operating-principle)
+- [構成モデル](#model)
 
-Red Hat Document 
+## <a name="redhat-doc">Red Hat Document</a>
 
 - [Red Hat Storage Administration Guide](https://access.redhat.com/documentation/en-us/red_hat_enterprise_linux/7/html/storage_administration_guide/index) [Chapter 24 Setting up a Remote Diskless System](https://access.redhat.com/documentation/en-us/red_hat_enterprise_linux/7/html/storage_administration_guide/ch-disklesssystems)
 - [同日本語訳 ストレージ管理ガイド](https://access.redhat.com/documentation/ja-jp/red_hat_enterprise_linux/7/html/storage_administration_guide/index) [第23章 リモートディスクレスシステムの設定](https://access.redhat.com/documentation/ja-jp/red_hat_enterprise_linux/7/html/storage_administration_guide/ch-disklesssystems) 英語と日本語とで章番号が違うが。
@@ -12,6 +14,10 @@ Red Hat Document
 - [Diskless Installation of CentOS 7 (pdf)](http://www.iram.fr/~blanchet/tutorials/diskless-centos-7.pdf)
 - [PXE Boot: サーバーの設定](https://www.server-world.info/query?os=CentOS_7&p=pxe&f=1)
 - [PXE Boot: ディスクレスクライアント](https://www.server-world.info/query?os=CentOS_7&p=pxe&f=4)
+
+## <a name="operating-principle">ネットワークブート動作原理</a>
+
+## <a name="model">構成モデル</a>
 
 # 起動確認
 
