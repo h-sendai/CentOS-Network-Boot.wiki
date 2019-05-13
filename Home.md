@@ -1,8 +1,13 @@
 # CentOS-Network-Boot
 
+Intel PXE (PreBoot eXecution Environment)を使ってCentOS 7を
+ネットワークブートする方法。Intel PXEは大抵のNICファームウェアに
+入っている。
+
 - [Red Hatドキュメント](#redhat-document)
 - [ネットワークブート動作原理](#operating-principle)
 - [構成モデル](#model)
+- [サーバーセットアップ](#server-setup)
 
 ## <a name="redhat-doc">Red Hat Document</a>
 
@@ -40,7 +45,14 @@ IPアドレスは以下のものを使用する:
 - サーバー: 192.168.10.204/24
 - ディスクレスクライアント: 192.168.10.110/24
 
-## サーバー側で必要なプログラム
+以下の機器で動作確認を行った。
+
+- サーバー: Dell precision Workstation T3400
+- クライアント: HP xw4400 (NICはbroadcomでLinuxのドライバ名はtg3)
+
+## <a name="#server-setup">サーバーセットアップ</a>
+
+以下のものがサーバー側で必要。
 
 - DHCPD (PXEがtftpを使ってブートローダをダウンロードするために
   IPv4で通信できることが必要で、IPv4通信のためにはIPアドレスが
@@ -49,37 +61,7 @@ IPアドレスは以下のものを使用する:
 - tftpd (pxelinux.0およびlinux kernel, initramfsの取得に必要)
 - NFSサーバー (disklessクライアントのroot filesystemその他アプリケーション
   プログラム供給用に必要)
-
-    +---------------+    DHCP DISCOVER     +-----------+
-    |diskless client| -------------------> |dhcp server|
-    +---------------+                      +-----------+
-    
-    +---------------+    DHCP OFFER        +-----------+
-    |diskless client| <------------------- |dhcp server|
-    +---------------+                      +-----------+
-    
-    +---------------+    DHCP REQUEST      +-----------+
-    |diskless client| -------------------> |dhcp server|
-    +---------------+                      +-----------+
-    
-    +---------------+    DHCP ACK          +-----------+
-    |diskless client| <------------------- |dhcp server|
-    +---------------+                      +-----------+
-    (diskless clientがIPアドレスを取得)
-
-# 起動確認
-
-CentOS 7.6をサーバーにして、CentOS 7.6をdiskless clientとして
-起動してみた。ハードウェアはサーバー側はDell Precision Workstation T3400
-(だいぶ年代物)、クライアント側はHP xw4400 (こちらもだいぶ年代物)で、
-起動時にF12を押すとネットワークブートするようになっていた。
-双方ともNICはtg3ドライバのものが付いている。
-
-IPアドレスは
-サーバー 192.168.10.204/24、クライアントには192.168.10.110/24を
-割り当てた。
-
-## サーバー側での設定
+- クライアント用ルートファイルシステム
 
 ### サーバー側パッケージのインストール
 
