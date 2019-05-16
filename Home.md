@@ -23,9 +23,10 @@ Intel PXE (PreBoot eXecution Environment)を使ってCentOS 7を
 
 ## <a name="operating-principle">ネットワークブート動作原理</a>
 
-- NICのfirmwareに入っているIntel PXE (Pre eXecution Environment)を
-  使ってブートローダ(pxelinux.0)をロードする
-- pxelinux.0がlinux kernelおよびinitramfsをメモリにロードする
+- NICのfirmwareに入っているIntel PXE (Pre eXecution Environment)が
+  ブートローダ pxelinux.0 をtftpで取得し、走らせる
+- pxelinux.0がlinux kernelおよびinitramfsをtftpを使ってダウンロードし
+  メモリにロードする
 - linuxがメモリ上のinitramfsに含まれるドライバ、コマンドを使って
   起動する。起動途中にroot filesystemをNFSでマウントする。
 
