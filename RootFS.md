@@ -28,4 +28,7 @@ NFS mountする側では
     mount server-ip:/home/root /mnt
 
 とすると/mnt/usr/内のファイルが見えるようになる。
+これはNFSv4の機能なのでNFSv3しか使えないRaspberry Piディスクレス
+クライアントでは使えない。
+
 上記/etc/exportsの2行目がないと/mnt/usrは空のディレクトリになる。
