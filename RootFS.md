@@ -35,12 +35,15 @@ NFS mountする側では
 
 ## 具体的な例
 
-/nfs-masterディレクトリ以下にディスクレスクライアントのrootfsの雛型となる
-ファイル群をyumでセットする。プログラムとしてsetup-nfs-masterを置いた。
+/nfs-masterディレクトリ以下にディスクレスクライアントのrootfsとなる
+パッケージ(@Base、kernel、dracut-network、nfs-utils)を
+yumでセットするシェルスクリプトsetup-nfs-masterを作った
+(実質的には1行のコマンドだが記録に残すためにシェルスクリプトに
+してある)。
 /nfs-masterというディレクトリは決め打ちになっているので必要なら書き換えて
 利用する。
 
-次にsetup-diskless-clientを使ってディスクレスクライアントのrootfsを
+次にsetup-diskless-clientシェルスクリプトを使ってディスクレスクライアントのrootfsを
 作る。ディレクトリは
 
     /nfs/192.168.10.110/bin
@@ -51,20 +54,13 @@ NFS mountする側では
                         : (以下略)
 
 としてある。IPアドレスはip_listに書いておく。
-実行ディレクトリは上のディレクトリ構成だと/nfsで実行する。
-
-必要なディレクトリを作り、最近は/binは/bin -> /usr/binという
-シンボリックリンクになっているので他にもあるそのようなシンボリック
-リンクを作成する。
-
-/usrは/nfs-masterでセットした/usrをbind mountする。
-/etcのコピーはrsyncで行う。
-/varのコピーはtarで行う。
-(理由)rsyncでは上位ディレクトリ方向へのシンボリックリンクが
-デフォルトでは作れなく、/var/run -> /runのシンボリックリンクが作れず
-ディスクレスブートに失敗するから。と思ったんだが再現しなくなった。
-なにか他に間違いがあったかも。rsync -a /nfs-master/var/ var/でも
-いいようだ。あとでまた確認しよう。
+/nfsで実行することを想定してある。
+setup-diskless-clientは以下の動作を行う:
+- /dev, etcなど必要なディレクトリを作る
+- 最近は/bin、/sbin、/lib、/lib64は/usrの同名ディレクトリへの
+シンボリックリンクになっているのでシンボリックリンクを作成する
+- /usrは/nfs-masterでセットした/usrをbind mountする。
+- /nfs-masterから/etc、/varをrsyncでコピーする
 
 サーバー側/etc/exportsは
 
