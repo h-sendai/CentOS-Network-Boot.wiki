@@ -1,0 +1,94 @@
+# Initramfs 
+
+ネットワークブートにはたぶん不要だが、外部ハードディスクなどの
+ストレージ無しに、initramfs内で完結するシステムというのも
+作ることができるようだ。
+
+実機で実験するのは手間なのでqemuを使ってエミュレートすることを
+考える。
+
+## 参考URL
+
+[Linuxカーネルのテスト実行とデバッグ (1) ：QEMU編](http://proc-cpuinfo.fixstars.com/2017/07/test-and-debug-linux-kernel-with-qemu/)
+
+## qemuのインストール
+
+CentOS 7でkvm環境を作れるようにしておくとqemu-kvmパッケージが入るが
+このパッケージに含まれている/usr/libexec/qemu-kvmがコマンドとしても
+使える。qemu-kvm --helpとするとヘルプがでる。Red Hatは、直接起動するのは
+サポートしないというのがでてくるがとりあえずこれで試してみる。
+
+    % /usr/libexec/qemu-kvm --version
+    QEMU emulator version 1.5.3 (qemu-kvm-1.5.3-160.el7_6.2), Copyright (c) 2003-2008 Fabrice Bellard
+    % /usr/libexec/qemu-kvm --help
+    QEMU emulator version 1.5.3 (qemu-kvm-1.5.3-160.el7_6.2), Copyright (c) 2003-2008 Fabrice Bellard
+    WARNING: Direct use of qemu-kvm from the command line is not supported by Red Hat.
+    WARNING: Use libvirt as the stable management interface.
+    WARNING: Some command line options listed here may not be available in future releases.
+
+## Linux kernelの準備
+
+[The Linux Kernel Archive](https://www.kernel.org/)から最新版を
+持ってくる(試すだけなら最新版でなくてもよい)。
+左側黄色い大きなボタン(?)のLatest stable kernelというのをクリック
+するとダウンロードできる。CDNになっているようであっというまに
+ダウンロードが完了する。
+展開してcd linux-5.x.y; make defconfigしてmake menuconfigし、
+loadable moduleを不可にしてmake -j $(nproc)する。
+arch/x86/boot/bzImageができてこれを使う。
+
+    mkdir somewhere/qemu
+    cd qemu
+    cp /path/to/bzImage .
+
+## initramfsの用意
+
+適当なディレクトリに以下のディレクトリを作りinitramfsの
+rootとする。
+
+    mkdir rootfs
+    cd rootfs
+    mkdir bin dev etc lib64 sbin usr
+    ln -s lib64 lib
+
+rootfsにinitシェルスクリプトを用意する:
+
+    #!/bin/sh
+    [ -d /dev ] || mkdir -m 0755 /dev
+    [ -d /proc ] || mkdir -m 0755 /proc
+    [ -d /sys ] || mkdir -m 0755 /sys
+    echo "Mounting filesystems."
+    mount -a
+    mkdir /dev/pts
+    mount /dev/pts
+    exec /sbin/init
+
+busyboxをダウンロードしてシンボリックリンクすることで各コマンドを
+作る。busybox --listで使えるコマンド一覧が出てくるのでそれを
+利用する:
+
+    cd bin
+    wget https://busybox.net/downloads/binaries/1.28.1-defconfig-multiarch/busybox-x86_64
+    mv busybox-x86_64 busybox
+    for i in $(./busybox --list); do
+    for> ln -s busybox $i
+    for> done
+
+デバイスファイルを作る:
+    % sudo
+    root# cd ../dev
+    root# cp -rpdf /dev/{console,null,tty[1-4],ttyS0} .
+    (もっと必要かもしれない)
+
+cpio | gzip でinitramfsを作る:
+    % cd ..
+    % sudo
+    root# find . | cpio --quiet -H newc -o | gzip > ../initrd.img
+
+## qemuの起動
+
+bzImageとinitrd.imgがあるディレクトリで以下のようにコマンドを
+実行する。最後にリターンキーを叩くとシェルのプロンプトがでる。
+いろいろエラーはでてくるがいちおうコマンドの投入はできる。
+    % /usr/libexec/qemu-kvm -m 256 -nographic -kernel bzImage -append console=ttyS0 -initrd initrd.img
+
