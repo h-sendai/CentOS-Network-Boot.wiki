@@ -75,12 +75,14 @@ busyboxをダウンロードしてシンボリックリンクすることで各�
     for> done
 
 デバイスファイルを作る:
+
     % sudo
     root# cd ../dev
     root# cp -rpdf /dev/{console,null,tty[1-4],ttyS0} .
     (もっと必要かもしれない)
 
 cpio | gzip でinitramfsを作る:
+
     % cd ..
     % sudo
     root# find . | cpio --quiet -H newc -o | gzip > ../initrd.img
@@ -90,5 +92,6 @@ cpio | gzip でinitramfsを作る:
 bzImageとinitrd.imgがあるディレクトリで以下のようにコマンドを
 実行する。最後にリターンキーを叩くとシェルのプロンプトがでる。
 いろいろエラーはでてくるがいちおうコマンドの投入はできる。
+
     % /usr/libexec/qemu-kvm -m 256 -nographic -kernel bzImage -append console=ttyS0 -initrd initrd.img
 
