@@ -98,3 +98,15 @@ bzImageとinitrd.imgがあるディレクトリで以下のようにコマンド
 
 起動後poweroffとするとshutdownすることができる。
 qemu側で停止させるにはCtrl-aのあとにxを押す。
+
+上のように-m 256で256MBで起動して、dd if=/dev/zero of=fileでファイル
+を作ると115367936 = 110.MB 書いたところでNo space left on deviceとなった。
+-m 512だと236MBまで書けた。
+
+    / # dd if=/dev/zero of=test.file bs=1024k
+    dd: writing 'test.file': No space left on device
+    238+0 records in
+    236+1 records out
+    247488512 bytes (236.0MB) copied, 0.153570 seconds, 1.5GB/s
+    / # ls -lh test.file
+    -rw-r--r--    1 0        0         236.0M May 27 07:09 test.file
