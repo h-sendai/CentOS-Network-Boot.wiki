@@ -110,3 +110,14 @@ qemu側で停止させるにはCtrl-aのあとにxを押す。
     247488512 bytes (236.0MB) copied, 0.153570 seconds, 1.5GB/s
     / # ls -lh test.file
     -rw-r--r--    1 0        0         236.0M May 27 07:09 test.file
+
+起動にかかる時間は約1秒:
+
+    [    0.714666] cfg80211: failed to load regulatory.db
+    [    0.716174] Freeing unused kernel image memory: 1284K
+    [    0.719266] Write protecting the kernel read-only data: 20480k
+    [    0.720813] Freeing unused kernel image memory: 2008K
+    [    0.722020] Freeing unused kernel image memory: 1372K
+    [    0.723014] Run /init as init process
+    [    0.898567] random: fast init done
+    [    1.281823] input: ImExPS/2 Generic Explorer Mouse as /devices/platform/i8042/serio1/input/input3
