@@ -93,6 +93,8 @@ bzImageとinitrd.imgがあるディレクトリで以下のようにコマンド
 実行する。最後にリターンキーを叩くとシェルのプロンプトがでる。
 いろいろエラーはでてくるがいちおうコマンドの投入はできる。
 
-    % /usr/libexec/qemu-kvm -m 256 -nographic -kernel bzImage -append console=ttyS0 -initrd initrd.img
+    /usr/libexec/qemu-kvm -m 256 -nographic -kernel bzImage \
+    -append console=ttyS0 -initrd initrd.img
 
-終了するにはCtrl-aのあとにxを押す。
+起動後poweroffとするとshutdownすることができる。
+qemu側で停止させるにはCtrl-aのあとにxを押す。
