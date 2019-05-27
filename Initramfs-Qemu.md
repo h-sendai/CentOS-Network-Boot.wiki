@@ -95,3 +95,4 @@ bzImageとinitrd.imgがあるディレクトリで以下のようにコマンド
 
     % /usr/libexec/qemu-kvm -m 256 -nographic -kernel bzImage -append console=ttyS0 -initrd initrd.img
 
+終了するにはCtrl-aのあとにxを押す。
