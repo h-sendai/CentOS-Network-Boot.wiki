@@ -211,3 +211,15 @@ ALT-F2を押すとtty2が開いてそちらにもlogin:プロンプトがでて�
 ttyS0のシリアルの方は
 Please press Enter to activate this console.
 とでて、login:プロンプトはでない(予定どおり)。
+
+(註) /dev/tty0というのは
+
+[LinuxソースのDocumentation/admin-guide/devices.txt](https://www.kernel.org/doc/Documentation/admin-guide/devices.txt)
+によると
+
+    /dev/tty     Current TTY device
+    /dev/tty0    Current virtual console
+    /dev/console System console
+
+となっている。ALT-F2を押してtty2に移動してecho hello > /dev/tty0とすると
+いま開いているvirutal consoleに表示される。
