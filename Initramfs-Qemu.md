@@ -183,3 +183,31 @@ echo hello > /dev/tty0とするとビデオディスプレイのほうにhello�
 pxelinuxの設定でkernel command lineをconsole=tty0 console=ttyS0,38400n8
 とすると起動時のカーネルメッセージがビデオディスプレイのほうにもでるように
 なった。
+
+## Loginプロンプトを出す
+
+ビデオディスプレイのほうにlogin:プロンプトを出す。
+busyboxのソースコードのexamples/inittabを参考にrootfsとなるディレクトリ
+(上の例ではrootfs)でetc/initabを作る:
+
+    ::sysinit:/etc/init.d/rcS
+    ::askfirst:-/bin/sh
+    tty1::respawn:/sbin/getty 38400 tty1
+    tty2::respawn:/sbin/getty 38400 tty2
+    ::restart:/sbin/init
+    ::ctrlaltdel:/sbin/reboot
+    ::shutdown:/bin/umount -a -r
+    ::shutdown:/sbin/swapoff -a
+
+/etc/passwdを書く。とりあえずrootのパスワードは空にしておく:
+
+    root::0:0:root:/root:/bin/sh
+
+これでinitramfsを作ってカーネルコマンドラインは
+console=tty0 console=ttyS0,38400n8でpxelinuxでブートする。
+ビデオモニターにはlogin:プロンプトがでる。
+rootと入力するとパスワードなしでログインできる。
+ALT-F2を押すとtty2が開いてそちらにもlogin:プロンプトがでている。
+ttyS0のシリアルの方は
+Please press Enter to activate this console.
+とでて、login:プロンプトはでない(予定どおり)。
