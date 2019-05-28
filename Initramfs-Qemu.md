@@ -70,9 +70,11 @@ busyboxをダウンロードしてシンボリックリンクすることで各�
     cd bin
     wget https://busybox.net/downloads/binaries/1.28.1-defconfig-multiarch/busybox-x86_64
     mv busybox-x86_64 busybox
-    for i in $(./busybox --list); do
-    for> ln -s busybox $i
-    for> done
+    chmod +x busybox
+    ./busybox --install . (コマンド最後に "." (dot)があります)
+
+最後のbusybox --install . でカレントディレクトリに使えるbusyboxアプレット
+のハードリンクが作られる(たとえばlsとかcatとか)。
 
 デバイスファイルを作る:
 
