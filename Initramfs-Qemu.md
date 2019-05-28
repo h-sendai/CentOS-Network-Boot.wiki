@@ -126,6 +126,8 @@ qemu側で停止させるにはCtrl-aのあとにxを押す。
 
 ## PCでのテスト
 
+以下PCでのテスト。
+
 qemuではなくてPCハードウェアでのテスト。
 年代物HP xw4400 (tg3とe100のNICが付いている。メモリ3GB)をテストに
 使用した。
@@ -223,3 +225,29 @@ Please press Enter to activate this console.
 
 となっている。ALT-F2を押してtty2に移動してecho hello > /dev/tty0とすると
 いま開いているvirutal consoleに表示される。
+
+## ネットワーク
+
+起動時にはドライバが入っているおかげでNICの認識はされているが
+loにすらIPアドレスが付いていない状態である。
+
+    / # ip a
+    1: lo: <LOOPBACK> mtu 65536 qdisc noop state DOWN qlen 1000
+        link/loopback 00:00:00:00:00:00 brd 00:00:00:00:00:00
+    2: eth0: <BROADCAST,MULTICAST> mtu 1500 qdisc noop state DOWN qlen 1000
+        link/ether 00:1c:c4:XX:XX:XX brd ff:ff:ff:ff:ff:ff
+
+ip linkコマンドでloをupさせるとloに自動的に127.0.0.1/8が付いた:
+
+    ip link set dev lo up
+
+eth0のEthernetのほうはlinkupさせてもIPアドレスはつかないので
+手動で付けた:
+
+    / # ip link set dev eth0 up
+    [  110.519527] tg3 0000:3f:00.0 eth0: Link is up at 1000 Mbps, full duplex
+    [  110.539378] tg3 0000:3f:00.0 eth0: Flow control is on for TX and on for RX
+    [  110.560020] IPv6: ADDRCONF(NETDEV_CHANGE): eth0: link becomes ready
+    / # ip a add 192.168.10.205/24 dev eth0
+    / # ping 192.168.10.201
+    返答がありOK
