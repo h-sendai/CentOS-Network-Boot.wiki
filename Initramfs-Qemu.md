@@ -123,3 +123,63 @@ qemu側で停止させるにはCtrl-aのあとにxを押す。
     [    0.723014] Run /init as init process
     [    0.898567] random: fast init done
     [    1.281823] input: ImExPS/2 Generic Explorer Mouse as /devices/platform/i8042/serio1/input/input3
+
+## PCでのテスト
+
+qemuではなくてPCハードウェアでのテスト。
+年代物HP xw4400 (tg3とe100のNICが付いている。メモリ3GB)をテストに
+使用した。
+pxebootを使ったネットワークブートでブートした。
+pxelinuxの設定ファイルは次のとおり:
+
+    default rhel7
+    label rhel7
+        kernel bzImage-5.1.5
+        append initrd=initrd.img-5.1.5 console=ttyS0,38400n8
+
+ビデオディスプレイのほうには最後に
+
+    Decompressing Linux... Parsing ELF ... Performing relocations ... done.
+    Booting the kernel.
+
+と表示されてからなにもでなくなる(console=ttyS0を指定しているから)。
+ttyS0のほうにはqemuと同様カーネルが起動する様子などがでる:
+
+    [    7.444154] Freeing unused kernel image memory: 1284K
+    [    7.463131] Write protecting the kernel read-only data: 20480k
+    [    7.481709] Freeing unused kernel image memory: 2008K
+    [    7.497594] Freeing unused kernel image memory: 1372K
+    [    7.512709] Run /init as init process
+    Mounting filesystems.
+    can't run '/etc/init.d/rcS': No such file or directory
+    Please press Enter to activate this console.
+    \/ #
+    / # [   16.666254] random: fast init done
+    / #
+
+make defconfigでLinux kernelの設定ファイルを作っていたので
+tg3とe100のドライバが入っているため認識されていた:
+
+    / # ip a
+    1: lo: <LOOPBACK> mtu 65536 qdisc noop state DOWN qlen 1000
+        link/loopback 00:00:00:00:00:00 brd 00:00:00:00:00:00
+    2: eth0: <BROADCAST,MULTICAST> mtu 1500 qdisc noop state DOWN qlen 1000
+        link/ether 00:1c:c4:XX:XX:XX brd ff:ff:ff:ff:ff:ff
+    3: eth1: <BROADCAST,MULTICAST> mtu 1500 qdisc noop state DOWN qlen 1000
+        link/ether 00:90:27:XX:XX:XX brd ff:ff:ff:ff:ff:ff
+
+ddでファイルを作るとPCに搭載されているメモリ3GBの半分 1.5 GBまで
+ファイルを作ることができた:
+
+    / # dd if=/dev/zero of=test.file
+    dd: writing 'test.file': No space left on device
+    3063785+0 records in
+    3063784+0 records out
+    1568657408 bytes (1.5GB) copied, 9.047723 seconds, 165.3MB/s
+    / # ls -lh test.file
+    -rw-r--r--    1 0        0           1.5G May 28 00:36 test.file
+
+echo hello > /dev/tty0とするとビデオディスプレイのほうにhelloとでる。
+pxelinuxの設定でkernel command lineをconsole=tty0 console=ttyS0,38400n8
+とすると起動時のカーネルメッセージがビデオディスプレイのほうにもでるように
+なった。
