@@ -48,8 +48,9 @@ rootとする。
 
     mkdir rootfs
     cd rootfs
-    mkdir bin dev etc lib64 sbin usr
+    mkdir bin dev etc lib64 usr
     ln -s lib64 lib
+    ln -s bin   sbin
 
 rootfsにinitシェルスクリプトを用意する:
 
@@ -83,9 +84,48 @@ busyboxをダウンロードしてシンボリックリンクすることで各�
     root# cp -rpdf /dev/{console,null,tty[1-4],ttyS0} .
     (もっと必要かもしれない)
 
+カーネルが起動後、/initが起動されるのでinitファイルを作る。
+ファイルはbusyboxがinitとして使えるのでシンボリックリンクを
+はればよい。
+
+    cd rootfs
+    ln -s bin/busybox init
+
+etc/inittabを作る:
+ビデオディスプレイのほうにlogin:プロンプトを出す。
+busyboxのソースコードのexamples/inittabを参考にrootfsとなるディレクトリ
+(上の例ではrootfs)でetc/initabを作る:
+
+    ::sysinit:/etc/init.d/rcS
+    ::askfirst:-/bin/sh
+    tty1::respawn:/sbin/getty 38400 tty1
+    tty2::respawn:/sbin/getty 38400 tty2
+    ::restart:/sbin/init
+    ::ctrlaltdel:/sbin/reboot
+    ::shutdown:/bin/umount -a -r
+    ::shutdown:/sbin/swapoff -a
+
+起動後::sysinitに書いた行(上の例では/etc/init.d/rcS)が実行される。
+たとえば次のように書いておく:
+
+    #!/bin/sh
+    [ -d /dev  ] || mkdir -m 0755 /dev
+    [ -d /proc ] || mkdir -m 0755 /proc
+    [ -d /sys  ] || mkdir -m 0755 /sys
+    echo "Mounting filesystems."
+    mount -a
+    mkdir /dev/pts
+    mount /dev/pts
+
+作ったあとchmod +x rcSして実行ビットを有効にしておく。
+
+/etc/passwdを書く。とりあえずrootのパスワードは空にしておく:
+
+    root::0:0:root:/root:/bin/sh
+
 cpio | gzip でinitramfsを作る:
 
-    % cd ..
+    % cd rootfs
     % sudo
     root# find . | cpio --quiet -H newc -o | gzip > ../initrd.img
 
@@ -137,15 +177,9 @@ pxelinuxの設定ファイルは次のとおり:
     default rhel7
     label rhel7
         kernel bzImage-5.1.5
-        append initrd=initrd.img-5.1.5 console=ttyS0,38400n8
+        append initrd=initrd.img-5.1.5 console=tty0 console=ttyS0,38400n8
 
-ビデオディスプレイのほうには最後に
-
-    Decompressing Linux... Parsing ELF ... Performing relocations ... done.
-    Booting the kernel.
-
-と表示されてからなにもでなくなる(console=ttyS0を指定しているから)。
-ttyS0のほうにはqemuと同様カーネルが起動する様子などがでる:
+ttyS0のほうにqemuと同様カーネルが起動する様子などがでる:
 
     [    7.444154] Freeing unused kernel image memory: 1284K
     [    7.463131] Write protecting the kernel read-only data: 20480k
@@ -153,7 +187,6 @@ ttyS0のほうにはqemuと同様カーネルが起動する様子などがで�
     [    7.497594] Freeing unused kernel image memory: 1372K
     [    7.512709] Run /init as init process
     Mounting filesystems.
-    can't run '/etc/init.d/rcS': No such file or directory
     Please press Enter to activate this console.
     \/ #
     / # [   16.666254] random: fast init done
@@ -182,37 +215,6 @@ ddでファイルを作るとPCに搭載されているメモリ3GBの半分 1.5
     -rw-r--r--    1 0        0           1.5G May 28 00:36 test.file
 
 echo hello > /dev/tty0とするとビデオディスプレイのほうにhelloとでる。
-pxelinuxの設定でkernel command lineをconsole=tty0 console=ttyS0,38400n8
-とすると起動時のカーネルメッセージがビデオディスプレイのほうにもでるように
-なった。
-
-## Loginプロンプトを出す
-
-ビデオディスプレイのほうにlogin:プロンプトを出す。
-busyboxのソースコードのexamples/inittabを参考にrootfsとなるディレクトリ
-(上の例ではrootfs)でetc/initabを作る:
-
-    ::sysinit:/etc/init.d/rcS
-    ::askfirst:-/bin/sh
-    tty1::respawn:/sbin/getty 38400 tty1
-    tty2::respawn:/sbin/getty 38400 tty2
-    ::restart:/sbin/init
-    ::ctrlaltdel:/sbin/reboot
-    ::shutdown:/bin/umount -a -r
-    ::shutdown:/sbin/swapoff -a
-
-/etc/passwdを書く。とりあえずrootのパスワードは空にしておく:
-
-    root::0:0:root:/root:/bin/sh
-
-これでinitramfsを作ってカーネルコマンドラインは
-console=tty0 console=ttyS0,38400n8でpxelinuxでブートする。
-ビデオモニターにはlogin:プロンプトがでる。
-rootと入力するとパスワードなしでログインできる。
-ALT-F2を押すとtty2が開いてそちらにもlogin:プロンプトがでている。
-ttyS0のシリアルの方は
-Please press Enter to activate this console.
-とでて、login:プロンプトはでない(予定どおり)。
 
 (註) /dev/tty0というのは
 
