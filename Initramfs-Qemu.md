@@ -52,18 +52,6 @@ rootとする。
     ln -s lib64 lib
     ln -s bin   sbin
 
-rootfsにinitシェルスクリプトを用意する:
-
-    #!/bin/sh
-    [ -d /dev ] || mkdir -m 0755 /dev
-    [ -d /proc ] || mkdir -m 0755 /proc
-    [ -d /sys ] || mkdir -m 0755 /sys
-    echo "Mounting filesystems."
-    mount -a
-    mkdir /dev/pts
-    mount /dev/pts
-    exec /sbin/init
-
 busyboxをダウンロードしてシンボリックリンクすることで各コマンドを
 作る。busybox --listで使えるコマンド一覧が出てくるのでそれを
 利用する:
