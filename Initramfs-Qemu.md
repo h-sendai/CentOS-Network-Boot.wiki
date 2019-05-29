@@ -80,9 +80,10 @@ busyboxをダウンロードしてシンボリックリンクすることで各�
     ln -s bin/busybox init
 
 etc/inittabを作る:
-ビデオディスプレイのほうにlogin:プロンプトを出す。
-busyboxのソースコードのexamples/inittabを参考にrootfsとなるディレクトリ
-(上の例ではrootfs)でetc/initabを作る:
+
+下の例はPC実機を使ったときにビデオディスプレイのほうにlogin:プロンプトを出す場合の例である。
+qemuで起動する場合は最初の2行だけでよい。他には
+busyboxのソースコードのexamples/inittabを参考にetc/initabを作る:
 
     ::sysinit:/etc/init.d/rcS
     ::askfirst:-/bin/sh
