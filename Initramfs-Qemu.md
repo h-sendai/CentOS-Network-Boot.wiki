@@ -242,3 +242,29 @@ eth0のEthernetのほうはlinkupさせてもIPアドレスはつかないので
     / # ip a add 192.168.10.205/24 dev eth0
     / # ping 192.168.10.201
     返答がありOK
+
+## busyboxのコンパイル
+
+上の例ではbusyboxのバイナリをダウンロードして利用したが自分で
+コンパイルすることも可能である。
+
+static linkされたbusyboxを作る場合はCentOS7上では
+ncurses-develおよびglibc-static rpmパッケージが必要。
+
+ソースを展開してmake menuconfigするとConfiguration画面になる。
+Setting ---> Build static binaryを有効にする(デフォルトでは無効に
+なっている)。設定(.configファイル)を保存してCONFIG_STATIC=yに
+なっていることを確認する。あとはmakeすればできる。
+
+CentOS 7.6、glibc-staticを使った場合のバイナリファイルの大きさは
+2.6MB程度である:
+
+    % ls -l busybox
+    -rwxrwxr-x 1 sendai sendai 2684832 May 29 13:32 busybox*
+    % file busybox
+    busybox: ELF 64-bit LSB executable, x86-64, version 1 (GNU/Linux),
+    statically linked, for GNU/Linux 2.6.32,
+    BuildID[sha1]=8e26bd27793d208a077826abc9ed558979d26704, stripped
+    % ldd busybox
+            not a dynamic executable
+
