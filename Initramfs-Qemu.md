@@ -53,8 +53,8 @@ rootとする。
     ln -s bin   sbin
 
 busyboxをダウンロードしてシンボリックリンクすることで各コマンドを
-作る。busybox --listで使えるコマンド一覧が出てくるのでそれを
-利用する:
+作る。busybox --install . でカレントディレクトリに使えるコマンド名の
+ハードリンクファイルができるのでそれを利用する:
 
     cd bin
     wget https://busybox.net/downloads/binaries/1.28.1-defconfig-multiarch/busybox-x86_64
