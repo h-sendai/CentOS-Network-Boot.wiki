@@ -249,7 +249,11 @@ eth0のEthernetのほうはlinkupさせてもIPアドレスはつかないので
 コンパイルすることも可能である。
 
 static linkされたbusyboxを作る場合はCentOS7上では
-ncurses-develおよびglibc-static rpmパッケージが必要。
+ncurses-develおよびglibc-static RPMパッケージが必要。
+パッケージからglibc-staticをいれてもNSS関連でシェアード
+ライブラリが必要になることがあるがbusyboxはNSSを避けるように
+作られているようでglibc-staticはRPMパッケージからいれるだけで
+よい(他のlibcを使う必要はない)。
 
 ソースを展開してmake menuconfigするとConfiguration画面になる。
 Setting ---> Build static binaryを有効にする(デフォルトでは無効に
