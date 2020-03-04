@@ -130,8 +130,8 @@ hostブロックに入れた。
 /home/diskless-root/192.168.10.110/を192.168.10.110用rootとする。
 
     # mkdir /home/diskless-root/192.168.10.110
-    # yum install @Base kernel dracut-network nfs-utils
-      --installroot=/home/diskless-root/192.168.10.110 --releasever=/
+    # yum -y groupinstall 'Minimal Install' --installroot=/home/diskless-root/192.168.10.110 --releasever=/
+    # yum -y install kernel dracut-network nfs-utils --installroot=/home/diskless-root/192.168.10.110 --releasever=/
 
 (註: Linux起動後もdhcpでアドレスを取得し、ときどきrenewalするなら
 NetworkManagerを入れておく。
