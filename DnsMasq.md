@@ -124,7 +124,8 @@ rootファイルシステムのディレクトリを作り(ここでは/home/dis
 パッケージをインストールする。
 
     mkdir /home/diskless-root/192.168.10.30
-    yum install @Base kernel dracut-network nfs-utils  --installroot=/home/diskless-root/192.168.10.30 --releasever=/
+    yum -y groupinstall 'Minimal Install' --installroot=/home/diskless-root/192.168.10.30 --releasever=/
+    yum -y install kernel dracut-network nfs-utils --installroot=/home/diskless-root/192.168.10.30 --releasever=/
 
 dracutでinitramfsを作る(ISC DHCPサーバーを使ったときと同様)。
 
