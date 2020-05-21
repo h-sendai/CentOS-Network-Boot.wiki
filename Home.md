@@ -139,6 +139,10 @@ NetworkManagerを入れておく。
 NetworkManagerは必要ない。固定IPアドレスを割り当てる方法については
 下のip=カーネルコマンドラインを見よ)。
 
+(註: CentOSではなくScientific Linuxの場合には--installrootで指定したディレクトリ
+の下に$installroot/etc/yum/vars/を作り、/etc/yum/vars/{releasever,slreleasever}
+ファイルをコピーしておく必要がある)。
+
 セットアップ後、パッケージをインストールする、アップデートするときは同様に
 --installroot、--releaseverを指定する:
 
