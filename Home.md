@@ -156,6 +156,8 @@ NetworkManagerは必要ない。固定IPアドレスを割り当てる方法に�
 
 のようにする。一般ユーザーの設定もchrootするとできる。
 
+(註: SELinuxが有効になっているとpasswdコマンドが失敗する。)
+
 サーバーのNFS exportsの設定は/etc/exportsに書く。
 
     /home/diskless-root 192.168.10.0/24(rw,no_root_squash)
