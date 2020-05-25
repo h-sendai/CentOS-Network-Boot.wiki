@@ -537,6 +537,25 @@ systemd-tmpfiles-setup.serviceを通じて作られる:
 
 /varパーティション全体ではなく/var/log/だけtmpfsにするには/etc/fstabに
 
-    tmpfs /var/tmpfs tmpfs rw,size=64m 0 0
+    tmpfs /var/log tmpfs rw,size=64m 0 0
 
-と書く。
+と書く。起動後の/var/logは
+
+
+    /var/log:
+    |-- boot.log
+    |-- btmp
+    |-- cron
+    |-- dmesg
+    |-- firewalld
+    |-- maillog
+    |-- messages
+    |-- secure
+    |-- tuned
+    |   `-- tuned.log
+    |-- wtmp
+    `-- yum.log
+
+というファイル、ディレクトリができている。tunedディレクトリは
+/usr/lib/tmpfiles.d/tuned.conf設定ファイルで作られる。
+
