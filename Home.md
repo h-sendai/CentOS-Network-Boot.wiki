@@ -10,6 +10,8 @@ Intel PXE (PreBoot eXecution Environment)を使ってCentOS 7を
 - [サーバーセットアップ](#server-setup)
 - [initramfsの作りかた](#initramfs)
 - [CentOS7に入っていないドライバをinitramfsにいれる](#initramfs-not-in-centos7)
+- [/varパーティションをtmpfsに](#var-part-tmpfs)
+
 ## <a name="redhat-document">Red Hat Document</a>
 
 - [Red Hat Storage Administration Guide](https://access.redhat.com/documentation/en-us/red_hat_enterprise_linux/7/html/storage_administration_guide/index) [Chapter 24 Setting up a Remote Diskless System](https://access.redhat.com/documentation/en-us/red_hat_enterprise_linux/7/html/storage_administration_guide/ch-disklesssystems)
@@ -512,3 +514,29 @@ fstabに書くには
 場合はnoneでよい。
 
 この機能を使うと/usrの共有が楽になるかもしれない。
+
+## <a name="var-part-tmpfs">/varパーティションをtmpfsに</a>
+
+/varパーティションをtmpfs(メモリ上のファイルシステム)に作るには
+/etc/fstabに次の行を追加する:
+
+    tmpfs /var tmpfs rw,size=64m 0 0
+
+size=でパーティションサイズを指定できる。メモリ上のファイルシステム
+なので再起動すると消える。
+
+/var/log, /var/cache, /var/libなどはsystemd-tmpfiles-setup.service
+で自動で作られる。
+
+CentOS 7では/var/empty/sshd/ディレクトリが作られないので(CentOS 8では
+作られる)、/varをtmpfsにするとsshdが起動できない。
+/etc/tmpfiles.d/openssh.confを次の内容で書いておくと起動時に
+systemd-tmpfiles-setup.serviceを通じて作られる:
+
+    d /var/empty/sshd 711 root root -
+
+/varパーティション全体ではなく/var/log/だけtmpfsにするには/etc/fstabに
+
+    tmpfs /var/tmpfs tmpfs rw,size=64m 0 0
+
+と書く。
