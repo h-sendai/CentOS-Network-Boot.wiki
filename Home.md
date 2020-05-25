@@ -535,12 +535,32 @@ systemd-tmpfiles-setup.serviceを通じて作られる:
 
     d /var/empty/sshd 711 root root -
 
+openssh.confをセットした状態で/varには次のようなディレクトリが
+作られていた(LANG=C tree -adFの出力):
+
+    /var
+    |-- cache
+    |-- empty
+    |   `-- sshd
+    |-- lib
+    |   |-- NetworkManager
+    |   |-- dhclient
+    |   |-- machines
+    |   `-- systemd
+    |       `-- coredump
+    |-- lock -> ../run/lock
+    |-- log
+    |   `-- tuned
+    |-- run -> ../run
+    |-- spool
+    |   `-- cron
+    `-- tmp
+
 /varパーティション全体ではなく/var/log/だけtmpfsにするには/etc/fstabに
 
     tmpfs /var/log tmpfs rw,size=64m 0 0
 
 と書く。起動後の/var/logは
-
 
     /var/log:
     |-- boot.log
