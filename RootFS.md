@@ -56,12 +56,19 @@ yumでセットするシェルスクリプトsetup-nfs-masterを作った
 としてある。IPアドレスはip_listに書いておく。
 /nfsで実行することを想定してある。
 setup-diskless-clientは以下の動作を行う:
-- /dev, etcなど必要なディレクトリを作る
+
+- /dev, etcなど必要なディレクトリを作る 
 - 最近は/bin、/sbin、/lib、/lib64は/usrの同名ディレクトリへの
-シンボリックリンクになっているのでシンボリックリンクを作成する
+シンボリックリンクになっているのでシンボリックリンクを作成する(以上ディレクトリ作成とシンボリックリンク作成をするシェルスクリプトをソースのほうにcreate-root-dirsとしておいた)
 - /usrは/nfs-masterでセットした/usrをbind mountする。
 - /nfs-masterから/etc、/varをrsyncでコピーする
 
+fstabは
+
+    /usr /nfs/192.168.10.110/usr bind bind 0 0
+    /usr /nfs/192.168.10.111/usr bind bind 0 0
+
+などと書く。
 サーバー側/etc/exportsは
 
     /nfs                    192.168.10.0/24(rw,no_root_squash,nohide)
