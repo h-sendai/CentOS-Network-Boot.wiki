@@ -11,6 +11,7 @@ Intel PXE (PreBoot eXecution Environment)を使ってCentOS 7を
 - [initramfsの作りかた](#initramfs)
 - [CentOS7に入っていないドライバをinitramfsにいれる](#initramfs-not-in-centos7)
 - [/varパーティションをtmpfsに](#var-part-tmpfs)
+- [ssh_keysグループid](#ssh_keys-gid)
 
 ## <a name="redhat-document">Red Hat Document</a>
 
@@ -583,7 +584,7 @@ openssh.confをセットした状態で/varには次のようなディレクト�
 というファイル、ディレクトリができている。tunedディレクトリは
 /usr/lib/tmpfiles.d/tuned.conf設定ファイルで作られる。
 
-## /etc/groupのssh_keysグループ番号について
+## <a name="ssh_keys-gid">/etc/groupのssh_keysグループ番号について</a>
 
 /etc/ssh/*keyの所有者、グループ、パーミッションは以下のように
 なっている:
