@@ -583,3 +583,24 @@ openssh.confをセットした状態で/varには次のようなディレクト�
 というファイル、ディレクトリができている。tunedディレクトリは
 /usr/lib/tmpfiles.d/tuned.conf設定ファイルで作られる。
 
+## /etc/groupのssh_keysグループ番号について
+
+/etc/ssh/*keyの所有者、グループ、パーミッションは以下のように
+なっている:
+
+    -rw-r--r--  1 root root     moduli
+    -rw-r--r--  1 root root     ssh_config
+    -rw-r-----. 1 root ssh_keys ssh_host_ecdsa_key
+    -rw-r--r--. 1 root root     ssh_host_ecdsa_key.pub
+    -rw-r-----. 1 root ssh_keys ssh_host_ed25519_key
+    -rw-r--r--. 1 root root     ssh_host_ed25519_key.pub
+    -rw-r-----. 1 root ssh_keys ssh_host_rsa_key
+    -rw-r--r--. 1 root root     ssh_host_rsa_key.pub
+    -rw-------  1 root root     sshd_config
+
+*keyのグループがssh_keysになっているが、gidはインストールに
+決まるようで選択した"Software Environment" (minimal, GNOME Desktop,
+Creative WorkStationなど)が違うと番号が違っている。
+他のホストから/etc/groupを持ってくるとssh_keysグループの番号が
+違っていて、*keyの所有グループがssh_keys以外のものとなり、sshdが
+起動しなくなる。
