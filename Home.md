@@ -175,6 +175,27 @@ nfsサーバーの起動
     # systemctl enable nfs-server
     # systemctl start nfs-server
 
+### kernel versionと/lib/modules/kernel/の下のバージョン
+
+上記のように--installroot=を指定してNFS Rootを用意すると
+/lib/modules/kernel/の下に入るドライバ類も最新カーネルの
+ものが入る。
+
+ネットワークブートで起動するカーネルのバージョンと/lib/modules/
+の下にあるドライバのカーネルバージョンは同一である必要があるので
+ホスト環境のカーネルバージョンとネットワークブートさせるカーネルの
+バージョンが違う場合には/lib/modulesの下におかれる
+バージョンに気をつける必要がある。
+
+たとえばネットワークブートするvmlinuzが
+vmlinuz-3.10.0-693.11.6の場合は
+/lib/modules/3.10.0-693.11.6.el7.x86_64/
+が存在する必要がある(バージョンが違うものがあるとドライバとして
+ロードされない)。
+
+dracutでinitrd.imgを作るときも同様にカーネルのバージョンに
+気をつける必要がある。
+
 ### kernelとinitramfs
 
 まずはテストのためpxeブート用に作られたinitramfsを使ってテスト
