@@ -644,3 +644,23 @@ Creative WorkStationなど)が違うと番号が違っている。
 
 chrootする方法の場合はdbusが動いていないのでsystemctl statusは失敗する。
 systemctl list-unit-filesはできる。
+
+## NFSとLinux capabilities
+
+ネットワークブートとは直接は関係しないが、ネットワーク
+ブートで使うNFSの話とLinux capabilityの話。
+
+Linuxにはcapabilityという機能があり、たとえば従来は
+rootにsetuidしないと動作しなかったpingプログラムが
+rootにsetuidされていなくても一般ユーザーで動作する
+ようになっている:
+
+    % ls -l /usr/bin/ping
+    -rwxr-xr-x. 1 root root 66176 Aug  3  2017 /usr/bin/ping*
+    % getcap /usr/bin/ping
+    /usr/bin/ping = cap_net_admin,cap_net_raw+p
+
+NFS v4ではlinux capabilityがサポートされていないので
+NFSクライアント側で動作しないプログラム(たとえばping)
+がでてくる。https://access.redhat.com/solutions/2117321 参照。
+
