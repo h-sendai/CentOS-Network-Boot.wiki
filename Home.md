@@ -626,3 +626,21 @@ Creative WorkStationなど)が違うと番号が違っている。
 他のホストから/etc/groupを持ってくるとssh_keysグループの番号が
 違っていて、*keyの所有グループがssh_keys以外のものとなり、sshdが
 起動しなくなる。
+## 不要なサービスを起動しないようにする
+
+上のように/home/diskless-root/以下にクライアント用ファイルを置く
+場合はchrootして不要なサービスを停止させることができる。
+
+    # chroot /home/diskless-root/192.168.10.110 /bin/bash
+    # systemctl disable cups
+    Removed /etc/systemd/system/multi-user.target.wants/cups.service.
+    Removed /etc/systemd/system/multi-user.target.wants/cups.path.
+    Removed /etc/systemd/system/sockets.target.wants/cups.socket.
+    Removed /etc/systemd/system/printer.target.wants/cups.service.
+
+上のcupsのように複数のunitを削除することがあるので
+/home/diskless/192.168.10.110/etc/systemd/system/multi-user.target.wants/
+以下のシンボリックリンクをひとつづつ消さないほうがよいかと思う。
+
+chrootする方法の場合はdbusが動いていないのでsystemctl statusは失敗する。
+systemctl list-unit-filesはできる。
