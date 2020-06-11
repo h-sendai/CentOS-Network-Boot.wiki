@@ -664,3 +664,8 @@ NFS v4ではlinux capabilityがサポートされていないので
 NFSクライアント側で動作しないプログラム(たとえばping)
 がでてくる。https://access.redhat.com/solutions/2117321 参照。
 
+yum installするとインストールされるファイルにcapabilityをセットする
+ものがある(例: wiresharkパッケージの/usr/sbin/dumpcapでは
+cap_set_fileがセットされる)。このようなパッケージをNFS client側で
+yum installするとcapabilityがセットできなくてyum installが
+失敗する。
